@@ -2,8 +2,10 @@
 
     python3 -I refresh/bp_build.py <raw.json> data/bass-pro/deals.json
 
-Same row layout as the Amazon.ca file (one online "store"):
-  [code, title, url, brand, sku, [category index], 0, [[0, sale, None, regular, None]], image path, first seen, note]
+Same row layout as the Amazon.ca file (store 0 is the online price), plus one extra column:
+  [code, title, url, brand, sku, [category index], 0, [[0, sale, None, regular, None]], image path, first seen, note, in-store]
+in-store = the store numbers (1 to 4, the order of "stores") whose "Available in Store" list has the product. The price is the
+same online price everywhere. Store lists come from the scan's per-store pass (raw["inStore"], keyed by basspro.ca store code).
 Keeps products whose sale price is 50% off or more of the regular price. A product with several options at different prices
 is kept at the option with the biggest discount (note "options"). Checks are printed; exit status 1 when one fails.
 """
@@ -22,6 +24,16 @@ try:
     have_prev = True
 except Exception:
     prev_first, have_prev = {}, False
+
+# basspro.ca store code -> [store number shown to the page, name, address, latitude, longitude] (coordinates from stores.basspro.ca)
+STORES = {
+    "S506": ("Barrie, ON", "Park Place Centre, Barrie, ON", 44.3414605, -79.6846157),
+    "S24": ("Vaughan, ON", "1 Bass Pro Mills Dr, Vaughan, ON", 43.8250211, -79.5427784),
+    "S82": ("Niagara-on-the-Lake, ON", "300 Taylor Rd, Niagara-on-the-Lake, ON", 43.1590889, -79.1756022),
+    "S509": ("Ottawa, ON", "3065 Palladium Drive, Ottawa, ON", 45.2940978, -75.9432828),
+}
+CODES = list(STORES)
+in_store = {c: set(raw.get("inStore", {}).get(c, [])) for c in CODES}
 
 BRAND = re.compile(r"^([A-Z][A-Za-z0-9'’.&\- ]{1,32}?)[®™]")
 rows, cats, bad = [], [], {"price": 0, "title": 0, "slug": 0}
@@ -56,7 +68,8 @@ for it in raw["items"]:
     m = BRAND.match(title)
     first = prev_first.get(slug, today if have_prev else "")
     rows.append([slug, title[:200], "/p/" + slug, m.group(1).strip() if m else "", "", [cats.index(cat)], 0,
-                 [[0, round(float(sale), 2), None, round(float(orig), 2), None]], img, first, "options" if it.get("range") else ""])
+                 [[0, round(float(sale), 2), None, round(float(orig), 2), None]], img, first, "options" if it.get("range") else "",
+                 [i + 1 for i, c in enumerate(CODES) if slug in in_store[c]]])
 
 # Categories in the site's order, "Other" last.
 order = [c for c in [x[0] for x in raw.get("cats", [])] if c in cats] + [c for c in cats if c not in [x[0] for x in raw.get("cats", [])] and c != "Other"]
@@ -67,8 +80,10 @@ for r in rows:
     r[5] = [remap[r[5][0]]]
 rows.sort(key=lambda r: -(1 - r[7][0][1] / r[7][0][3]))
 
-out = {"generated": raw["generated"], "storeCount": 1,
-       "stores": [[1, "Bass Pro Shops Canada", "Online (basspro.ca)", None, None]], "cats": order, "items": rows}
+out = {"generated": raw["generated"], "storeCount": len(CODES),
+       "stores": [[1, "Online (basspro.ca)", "Online price, the same at every store", None, None]] +
+                 [[int(c[1:]), STORES[c][0], STORES[c][1], STORES[c][2], STORES[c][3]] for c in CODES],
+       "cats": order, "items": rows}
 
 scanned = len(raw["items"])
 checks = {
@@ -78,8 +93,12 @@ checks = {
     "with image >= 90%": sum(1 for r in rows if r[8]) >= 0.9 * max(1, len(rows)),
     "bad rows < 2%": sum(bad.values()) < 0.02 * max(1, scanned),
 }
+for c in CODES:  # each store's list was read in full (its own reported total) and matches the products scanned
+    got, want = len(in_store[c]), raw.get("storeTotals", {}).get(c, 0)
+    checks["store %s list >= 95%% of its %d" % (c, want)] = want > 0 and got >= 0.95 * want
+    checks["store %s lists products from the Sale list" % c] = got > 0 and len(in_store[c] & {i.get("slug") for i in raw["items"]}) >= 0.8 * got
 print(json.dumps({"list_total": raw["total"], "scanned": scanned, "kept": len(rows), "cats": len(order), "bad": bad,
-                  "with_image": sum(1 for r in rows if r[8]), "new_today": sum(1 for r in rows if r[9] == today)}))
+                  "with_image": sum(1 for r in rows if r[8]), "in_store": {c: sum(1 for r in rows if CODES.index(c) + 1 in r[11]) for c in CODES}, "new_today": sum(1 for r in rows if r[9] == today)}))
 for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
 if not all(checks.values()):

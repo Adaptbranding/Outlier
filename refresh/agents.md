@@ -59,10 +59,11 @@ run `indexedDB.deleteDatabase('marksScan')`.
 
 ## Bass Pro Shops Canada
 
-Open https://www.basspro.ca/l/bargain-cave-sale-and-clearance-shop-all in your tab, signed out (never change the selected store). Paste
-refresh/bp_scan.js (it returns "started"), then refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the runbook's
-Bass Pro one-liner (about 10 minutes). Export with the runbook's Bass Pro step 4. The export has no stores, so report `total` (the Sale list
-size), the number of items in it and errs instead of the store numbers.
+Open https://www.basspro.ca/l/bargain-cave-sale-and-clearance-shop-all in your tab, signed out (never change the selected store: the scan reads
+each store's stock through a filter and does not need to). Paste refresh/bp_scan.js (it returns "started"), then refresh/keepalive.js, and check
+`window.__keepState` is "open". Poll with the runbook's Bass Pro one-liner (about 25 minutes: the Sale list, then the four Ontario stores' stock,
+then categories). Export with the runbook's Bass Pro step 4. Report `total` (the Sale list size), the number of items in it, each store's
+`storeTotals` and errs instead of the store numbers.
 
 ## The Brick
 

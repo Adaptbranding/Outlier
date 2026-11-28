@@ -21,7 +21,7 @@
 
 <header class="wrap hero">
   <h1>Bass Pro Shops outliers</h1>
-  <p>Items on Bass Pro Shops Canada at 50% off or more: hunting, fishing, camping, clothing, footwear, sunglasses, home and gift and more. Prices are the online prices basspro.ca shows, so there are no store filters here.</p>
+  <p>Items on Bass Pro Shops Canada at 50% off or more: hunting, fishing, camping, clothing, footwear, sunglasses, home and gift and more. Prices are the online prices basspro.ca shows, the same at every store. Pick a store to see only what it has in stock.</p>
   <div class="stats" id="stats" aria-live="polite">Loading deals…</div>
 </header>
 
@@ -34,6 +34,7 @@
         <input type="search" id="q" placeholder="Search deals" autocomplete="off" aria-label="Search products, brands or SKUs">
       </label>
       <div class="sel labeled cat"><span class="tag">Category</span><select id="cat" aria-label="Category"></select></div>
+      <div class="sel labeled"><span class="tag">In stock at</span><select id="store" aria-label="Only products in stock at this store"><option value="0">Any (online price)</option></select></div>
       <div class="pfmount" id="pricef"></div>
       <div class="sel labeled"><span class="tag">Discount</span><select id="minpct" aria-label="Minimum discount">
         <option value="50" selected>50% or more</option>
@@ -81,11 +82,11 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PAGE = 48;
   let D = null, ITEMS = [], shown = PAGE;
-  const state = { q: '', cat: -1, minpct: 50, sort: 'save', when: 0 };
+  const state = { q: '', cat: -1, store: 0, minpct: 50, sort: 'save', when: 0 };
 
   try { const saved = JSON.parse(localStorage.getItem('bpOutlierFilters1') || 'null'); if (saved) Object.assign(state, saved, { q: '' }); } catch (e) {}
   if (/[?&]new=1(&|$)/.test(location.search)) state.when = 1;
-  function persist() { try { localStorage.setItem('bpOutlierFilters1', JSON.stringify({ minpct: state.minpct, sort: state.sort })); } catch (e) {} }
+  function persist() { try { localStorage.setItem('bpOutlierFilters1', JSON.stringify({ store: state.store, minpct: state.minpct, sort: state.sort })); } catch (e) {} }
 
   // Photos: the scan stores the product image path on Bass Pro's image server (ProductImages/<size>/<name>); the page asks for a 400 px copy.
   function imgUrl(v) {
@@ -98,7 +99,8 @@
       const d = r[7][0];
       const raw = d[3] ? 1 - d[1] / d[3] : 0;
       const deal = { sale: d[1], orig: d[3], raw, pct: Math.round(raw * 1000) / 10 };
-      return { code: r[0], title: r[1], url: r[2], brand: r[3] || '', cats: r[5], note: typeof r[10] === 'string' ? r[10] : '', img: imgUrl(r[8]), deal, first: typeof r[9] === 'string' ? r[9] : '', hay: (r[1] + ' ' + (r[3] || '') + ' ' + r[0]).toLowerCase() };
+      const inStore = Array.isArray(r[11]) ? r[11].filter(n => Number.isInteger(n) && n >= 1 && n < data.stores.length) : [];
+      return { code: r[0], title: r[1], url: r[2], brand: r[3] || '', cats: r[5], inStore, note: typeof r[10] === 'string' ? r[10] : '', img: imgUrl(r[8]), deal, first: typeof r[9] === 'string' ? r[9] : '', hay: (r[1] + ' ' + (r[3] || '') + ' ' + r[0]).toLowerCase() };
     });
   }
 
@@ -127,6 +129,7 @@
       if (terms.length && !terms.every(t => it.hay.includes(t))) continue;
       if (it.deal.raw * 100 < state.minpct - 0.05) continue;
       if (!PriceFilter.test(it.deal.sale)) continue;
+      if (state.store > 0 && !it.inStore.includes(state.store)) continue;
       it.cats.forEach(c => catCounts[c]++);
       allCount++;
       if (state.cat >= 0 && !it.cats.includes(state.cat)) continue;
@@ -147,6 +150,7 @@
     $('cat').innerHTML = `<option value="-1"${state.cat === -1 ? ' selected' : ''}>All categories</option>` + order.filter(i => counts[i] > 0 || state.cat === i).map(i => opt(i, D.cats[i], counts[i])).join('');
   }
 
+  const storeShort = (i) => String(D.stores[i] ? D.stores[i][1] : '').replace(/,\s*ON$/, '');
   const itemUrl = (it) => 'https://www.basspro.ca' + it.url;
 
   function card(it) {
@@ -158,13 +162,14 @@
     const cats = it.cats.map(c => D.cats[c]).filter(Boolean).join(' · ');
     const noteTxt = it.note === 'options' ? 'best price shown, other sizes or colours may cost more' : '';
     const coupon = noteTxt ? ` · <b>${esc(noteTxt)}</b>` : '';
+    const stock = it.inStore.length ? ` · in stock at <b>${esc([...it.inStore].sort((a, b) => (a === state.store ? -1 : b === state.store ? 1 : 0)).map(storeShort).join(', '))}</b>` : ' · online only';
     return `<article class="card">${media}
       <div class="body">
         ${Saved.btn({ s: 'bass-pro', c: it.code, t: it.title, i: it.img, u: url, b: it.brand, p: d.sale, o: d.orig })}
         <p class="brand">${esc(it.brand || cats)}${it.brand && cats ? ' · ' + esc(cats) : ''}</p>
         <h2><a href="${esc(url)}" target="_blank" rel="noopener">${esc(it.title)}</a></h2>
         <p class="price"><strong>${fmt(d.sale)}</strong><s>${fmt(d.orig)}</s></p>
-        <p class="where">Save <b>${fmt(d.orig - d.sale)}</b> · sold on Bass Pro Shops Canada${coupon}</p>
+        <p class="where">Save <b>${fmt(d.orig - d.sale)}</b> · online price${stock}${coupon}</p>
         <div class="actions"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">View deal</a></div>
       </div></article>`;
   }
@@ -187,8 +192,8 @@
     const when = new Date(D.generated);
     const day = when.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
     const fresh = ITEMS.some(i => i.first) ? `<span><b>${ITEMS.filter(isNew).length.toLocaleString()}</b> new in latest update</span>` : '';
-    $('stats').innerHTML = `<span><b>${ITEMS.length.toLocaleString()}</b> deals</span>${fresh}<span>Online prices</span><span>Updated <b>${esc(day)}</b></span>`;
-    $('foot').innerHTML = `Prices and photos come from basspro.ca's own Sale list, scanned ${esc(when.toLocaleString('en-CA'))}, signed out. The scan reads the online prices basspro.ca shows with its store set to Barrie, Ontario. It does not check prices or stock store by store, so there are no store filters here, and in-store prices and stock can differ. The scan pages through the Sale list and keeps products whose sale price is 50% off or more of the regular price shown. When a product has several sizes or colours at different prices, the card shows the option with the biggest discount, and the other options can cost more. Categories are the site's own top Category filters; products outside them are listed under Other. The crossed-out price is the regular price Bass Pro shows, which is not always what the item recently sold for. Sale prices can end or sell out, and the price can differ at checkout, so check before you buy. This page does not use affiliate links. Product photos load from Bass Pro's image servers and belong to Bass Pro Shops and its brands. This is an independent tool and is not affiliated with Bass Pro Shops, Cabela's or Bass Pro Shops Canada.`;
+    $('stats').innerHTML = `<span><b>${ITEMS.length.toLocaleString()}</b> deals</span>${fresh}<span><b>${(D.storeCount || 0)}</b> Ontario stores checked</span><span>Updated <b>${esc(day)}</b></span>`;
+    $('foot').innerHTML = `Prices and photos come from basspro.ca's own Sale list, scanned ${esc(when.toLocaleString('en-CA'))}, signed out. The scan reads the online prices basspro.ca shows, which are the same whichever store is selected. It also reads each Ontario store's own "Available in Store" list (Barrie, Vaughan, Niagara-on-the-Lake and Ottawa), which is what the "In stock at" filter uses. Availability means the store listed the product as available when it was scanned, not how many are left, and in-store prices can differ from the online price. The scan pages through the Sale list and keeps products whose sale price is 50% off or more of the regular price shown. When a product has several sizes or colours at different prices, the card shows the option with the biggest discount, and the other options can cost more. Categories are the site's own top Category filters; products outside them are listed under Other. The crossed-out price is the regular price Bass Pro shows, which is not always what the item recently sold for. Sale prices can end or sell out, and the price can differ at checkout, so check before you buy. This page does not use affiliate links. Product photos load from Bass Pro's image servers and belong to Bass Pro Shops and its brands. This is an independent tool and is not affiliated with Bass Pro Shops, Cabela's or Bass Pro Shops Canada.`;
   }
 
   function initPrice() {
@@ -206,6 +211,10 @@
     $('cat').addEventListener('change', e => set('cat', +e.target.value));
     $('more').addEventListener('click', () => { shown += PAGE; render(false); });
     $('list').addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG') { const box = t.parentNode; if (box) box.classList.add('none'); t.remove(); } }, true);
+    $('store').insertAdjacentHTML('beforeend', D.stores.slice(1).map((st, i) => `<option value="${i + 1}">${esc(st[1])}</option>`).join(''));
+    $('store').addEventListener('change', e => set('store', +e.target.value));
+    if (!(state.store >= 0 && state.store < D.stores.length)) state.store = 0;
+    $('store').value = String(state.store);
     if (![50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 50;
     if (!['save', 'pct', 'low'].includes(state.sort)) state.sort = 'save';
     if (![0, 1, 3, 7].includes(state.when)) state.when = 0;

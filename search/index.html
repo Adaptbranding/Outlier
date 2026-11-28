@@ -132,8 +132,8 @@
     'amazon': { data: 'data/amazon/deals.json', site: 'https://www.amazon.ca', pad: false, kind: 'am', online: true,
       stock: () => 'ships to Ontario',
       img: (v) => { const m = typeof v === 'string' && v.match(/^https:\/\/m\.media-amazon\.com\/images\/I\/([A-Za-z0-9%+_\-]+)\.(jpg|png)$/); return m ? 'https://m.media-amazon.com/images/I/' + m[1] + '._AC_UL400_.' + m[2] : ''; } },
-    'bass-pro': { data: 'data/bass-pro/deals.json', site: 'https://www.basspro.ca', pad: false, kind: 'am', online: true,
-      stock: () => 'online price',
+    'bass-pro': { data: 'data/bass-pro/deals.json', site: 'https://www.basspro.ca', pad: false, kind: 'am', online: true, inStore: true,
+      stock: (d) => d.s === 0 ? 'online price' : 'in stock',
       img: (v) => typeof v === 'string' && /^ProductImages\/[A-Za-z0-9\/_.\-]+$/.test(v) ? 'https://assets.basspro.com/image/upload/f_auto/c_scale,w_400/v1/' + v : '' },
     'brick': { data: 'data/brick/deals.json', site: 'https://www.thebrick.com', pad: false, kind: 'am', zones: true,
       stock: () => 'online price',
@@ -172,7 +172,7 @@
 
   // Location: distance from a chosen store to every store that has a map position.
   // Online shops (Amazon.ca, Bass Pro Shops, The Brick) are not tied to a store, so distance never applies to them.
-  const physical = (r) => !r.cfg.online && !r.cfg.zones;
+  const physical = (r) => (!r.cfg.online && !r.cfg.zones) || !!r.cfg.inStore;  // Bass Pro has an online price for everyone and a stock list per store
   const CITIES = new Map();  // slug -> { label, lat, lng, n }, built from the store addresses
   const RAD = Math.PI / 180;
   const hav = (a, b, c, d) => { const x = Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); };
@@ -222,6 +222,8 @@
         else { o.q = typeof d[4] === 'number' && d[4] >= 0 ? d[4] : 0; o.w = typeof d[5] === 'number' && d[5] >= 0 ? d[5] : 0; }
         return o;
       });
+      // Bass Pro: the price is the online price at every store, and row[11] lists the stores that have it in stock
+      if (r.cfg.inStore && deals[0] && Array.isArray(row[11])) row[11].forEach(si => { if (Number.isInteger(si) && si >= 1 && si < r.stores.length) deals.push(Object.assign({}, deals[0], { s: si })); });
       return { code: row[0], title: row[1], url: row[2], brand: row[3] || '', sku: row[4] || '', multi: !!row[6], img: r.cfg.img(row[8]), deals,
         first: typeof row[9] === 'string' ? row[9] : '', n: deals.length,
         hay: (row[1] + ' ' + (row[3] || '') + ' ' + (row[4] || '') + ' ' + row[0]).toLowerCase() };
@@ -236,7 +238,7 @@
     for (const r of RET) {
       counts[r.id] = 0;
       const online = !physical(r);
-      if (online && !state.online) continue;
+      if (!state.online && (online || (r.cfg.inStore && !o))) continue;  // Hide online shops; Bass Pro stays when a location picks its stores
       let dist = null;
       if (o && !online) { if (o.pending) continue; dist = distFor(r, o); }
       const since = sinceDate(r, state.when);
@@ -280,11 +282,16 @@
       ? `<a class="media" href="${esc(url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(it.img)}" alt="" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">${badges}</a>`
       : `<a class="media none" href="${esc(url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${badges}</a>`;
     const away = (d) => x.dist && x.dist[d.s] != null ? ' · ' + fmtKm(x.dist[d.s]) + ' away' : '';
-    const where = vis.length === 1
+    const inStoreList = () => {
+      const st = vis.filter(d => d.s !== 0).sort((a, b) => x.dist ? x.dist[a.s] - x.dist[b.s] : a.s - b.s);
+      return st.length ? `Online price · in stock at <b>${esc(st.map(d => storeName(r, d.s).replace(/,\s*ON$/, '') + (x.dist && x.dist[d.s] != null ? ' (' + fmtKm(x.dist[d.s]) + ')' : '')).join(', '))}</b>` : 'Online price · online only';
+    };
+    const where = r.cfg.inStore ? inStoreList()
+      : vis.length === 1
       ? `<b>${esc(storeName(r, vis[0].s))}</b>${away(vis[0])} · ${r.cfg.stock(vis[0])}`
       : r.cfg.zones ? `<b>${vis.length}</b> of ${r.D.storeCount} Ontario stores · ${r.cfg.stock(best)}`
       : `Best at <b>${esc(storeName(r, best.s))}</b>${away(best)} · ${r.cfg.stock(best)}`;
-    const more = vis.length > 1 ? `<button type="button" class="btn ghost" data-stores="${idx}">All ${vis.length} stores</button>` : '';
+    const more = vis.length > 1 && !r.cfg.inStore ? `<button type="button" class="btn ghost" data-stores="${idx}">All ${vis.length} stores</button>` : '';
     return `<article class="card">${media}
       <div class="body">
         ${Saved.btn({ s: r.id, c: it.code, t: it.title, i: it.img, u: url, b: it.brand, p: best.sale, o: best.orig, m: it.multi })}

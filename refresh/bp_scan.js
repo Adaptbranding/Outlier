@@ -1,7 +1,9 @@
 // Bass Pro Shops Canada scan (basspro.ca). Run in Chrome on https://www.basspro.ca/l/bargain-cave-sale-and-clearance-shop-all (signed out).
-// The site shows one online price per product (stock differs by store, price does not), so this is a one-"store" retailer like Amazon.ca.
+// The site shows one online price per product (price does not differ by store), so the price list is read once. Stock does differ by store:
+// after the list, each Ontario store's "Available in Store" filter (#f-retailstoreinventory=<store code>) is paged to record which
+// products that store has. The filter works for any store code without changing My Store. Codes: S506 Barrie, S24 Vaughan, S82 Niagara-on-the-Lake, S509 Ottawa.
 // It pages through the site's own Sale list the way a visitor does (the site's own #numberOfResults / #firstResult / #f-category URL
-// state, 108 products per page, about 41 pages), then once per top Category to label the products. About 1.5 s between pages.
+// state, 108 products per page, about 41 pages), then once per store (about 20 pages each), then once per top Category to label the products. About 1.5 s between pages.
 // Starts a background job in window.__B and returns at once. Poll with:
 //   JSON.stringify({phase:__B.phase,page:__B.page,total:__B.total,items:Object.keys(__B.items).length,cats:__B.catDone,errs:__B.errs.length,finished:__B.finished})
 // Export with:  window.__download(window.__bpExport(), 'bp-<date>-<time>.json')   (unique file name; paste keepalive.js first)
@@ -10,7 +12,8 @@
   const w = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms)'], { type: 'text/javascript' })));
   const waits = {}; let wn = 0; w.onmessage = (e) => { const f = waits[e.data]; delete waits[e.data]; if (f) f(); };
   const sleep = (ms) => new Promise((res) => { const id = ++wn; waits[id] = res; w.postMessage({ id, ms }); });
-  const B = window.__B = { phase: 'list', page: 0, total: 0, items: {}, catOf: {}, cats: [], catDone: 0, errs: [], finished: false, started: Date.now() };
+  const STORES = [['S506', 'Barrie'], ['S24', 'Vaughan'], ['S82', 'Niagara-on-the-Lake'], ['S509', 'Ottawa']];
+  const B = window.__B = { phase: 'list', page: 0, total: 0, items: {}, catOf: {}, cats: [], catDone: 0, storeIn: {}, storeTotals: {}, storeDone: 0, errs: [], finished: false, started: Date.now() };
   const PRICE = /^\$([\d,]+\.\d\d)(?:\s*-\s*\$([\d,]+\.\d\d))?$/;
   const num = (s) => parseFloat(String(s).replace(/,/g, ''));
   const showing = () => { const m = document.body.innerText.match(/Showing:\s*([\d,]+)\s*-\s*([\d,]+)\s*of\s*([\d,]+)/); return m ? [num(m[1]), num(m[2]), num(m[3])] : null; };
@@ -33,11 +36,11 @@
     return { slug, title: (L.find((l) => !/^\+\d+$/.test(l) && !/^new!?$/i.test(l) && l.length > 2) || ''), sale, orig, range: c[1] != null || o[1] != null, img: im, said: (L.find((l) => /^Save\b/.test(l)) || ''), tag: (L.find((l) => /^(Clearance|Sale)$/i.test(l)) || '') };
   }
 
-  async function page(hash, off, expectTotal) {
+  async function page(hash, off, expectTotal, notTotal) {
     for (let t = 0; t < 3; t++) {
       location.hash = hash;
       const t0 = Date.now(); let s = null;
-      while (Date.now() - t0 < 15000) { await sleep(400); s = showing(); if (s && s[0] === off + 1 && cards().length) { if (expectTotal == null || s[2] === expectTotal) break; } s = null; }
+      while (Date.now() - t0 < 15000) { await sleep(400); s = showing(); if (s && s[0] === off + 1 && cards().length) { if ((expectTotal == null || s[2] === expectTotal) && (notTotal == null || s[2] !== notTotal)) break; } s = null; }
       if (s) { await sleep(500); const out = []; const seen = new Set(); for (const c of cards()) { const p = parse(c); const raw = c.querySelector('a[href^="/p/"]').getAttribute('href').split('?')[0]; if (seen.has(raw)) continue; seen.add(raw); out.push(p || { skip: raw.replace(/^\/p\//, '') }); } return { s, out }; }
       B.errs.push({ hash, off, t, at: Date.now() });
       await sleep(4000 * (t + 1));
@@ -63,7 +66,23 @@
         await sleep(1500);
       }
       if (window.__BP_LIST_ONLY) { location.hash = '#numberOfResults=108'; B.phase = 'done'; B.finished = true; return; } // per-store runs only need prices
-      // 2. label products by Category, top values only
+      // 2. which products each store has: reset to the whole list, then page each store's "Available in Store" filter
+      B.phase = 'stores';
+      for (const [code] of STORES) {
+        const base = await page('#numberOfResults=108&firstResult=0', 0, B.total);
+        if (!base) { B.errs.push({ stop: 'store-reset', code }); continue; }
+        const slugs = []; let o3 = 0;
+        for (;;) {
+          const r = await page('#f-retailstoreinventory=' + code + '&numberOfResults=108&firstResult=' + o3, o3, null, B.total);
+          if (!r) { B.errs.push({ stop: 'store', code, o3 }); break; }
+          B.storeTotals[code] = r.s[2];
+          for (const p of r.out) { const sl = p.slug || p.skip; if (sl) slugs.push(sl); }
+          o3 += 108; if (o3 >= r.s[2]) break;
+          await sleep(1500);
+        }
+        B.storeIn[code] = slugs; B.storeDone++;
+      }
+      // 3. label products by Category, top values only
       B.phase = 'cats';
       for (const [name, cnt] of B.cats) {
         let o2 = 0;
@@ -81,7 +100,7 @@
     } catch (e) { B.errs.push({ ex: String(e && e.message || e) }); B.phase = 'error'; B.finished = true; }
   })();
 
-  window.__bpExport = () => JSON.stringify({ generated: new Date().toISOString(), store: ((document.body.innerText.match(/My Store:\s*\n?([^\n]+)/) || [])[1] || '').trim(), total: B.total, cats: B.cats, errs: B.errs.filter((e) => e.stop || e.ex).length, retries: B.errs.length, items: Object.values(B.items).filter(Boolean).map((p) => Object.assign({ cat: B.catOf[p.slug] || '' }, p)) });
+  window.__bpExport = () => JSON.stringify({ generated: new Date().toISOString(), store: ((document.body.innerText.match(/My Store:\s*\n?([^\n]+)/) || [])[1] || '').trim(), total: B.total, cats: B.cats, inStore: B.storeIn, storeTotals: B.storeTotals, errs: B.errs.filter((e) => e.stop || e.ex).length, retries: B.errs.length, items: Object.values(B.items).filter(Boolean).map((p) => Object.assign({ cat: B.catOf[p.slug] || '' }, p)) });
   window.__download = window.__download || function (text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
   return 'started';
 })();

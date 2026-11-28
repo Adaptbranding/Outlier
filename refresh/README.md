@@ -218,15 +218,15 @@ Limits: items on sale only at stores other than the base store are not seen. Reg
 
 ## Bass Pro Shops Canada (basspro.ca)
 
-One online price for the whole site, so this is a one-"store" page like Amazon.ca (about 10 minutes).
+One online price for the whole site (store 0 in the data), plus a stock list for each of the four Ontario stores: Barrie (code S506), Vaughan (S24), Niagara-on-the-Lake (S82) and Ottawa (S509). basspro.ca's own "Available in Store" filter (`#f-retailstoreinventory=<code>`) works for any store code, so the scan never changes the selected store (about 25 minutes). If Bass Pro opens or renames a store, add its code, name, address and coordinates to `STORES` in `bp_scan.js` and `bp_build.py`.
 
 1. Open https://www.basspro.ca/l/bargain-cave-sale-and-clearance-shop-all in a new tab, signed out. Do not change the selected store. If a cookie banner shows, choose the most private option.
 2. Paste `refresh/bp_scan.js` (returns "started"), then `refresh/keepalive.js` and check `window.__keepState` is "open".
-3. Poll with `JSON.stringify({phase:__B.phase,page:__B.page,total:__B.total,items:Object.keys(__B.items).length,cats:__B.catDone,errs:__B.errs.length,finished:__B.finished})`.
-   It pages through the site's own Sale list (108 products per page, about 41 pages), then once per top Category (to label products), about 1.5 s between pages.
+3. Poll with `JSON.stringify({phase:__B.phase,page:__B.page,total:__B.total,items:Object.keys(__B.items).length,stores:__B.storeDone,cats:__B.catDone,errs:__B.errs.length,finished:__B.finished})`.
+   It pages through the site's own Sale list (108 products per page, about 41 pages), then each store's "Available in Store" list (about 20 pages each, `stores` in the poll), then once per top Category (to label products), about 1.5 s between pages.
    If errs keeps growing or the site shows a challenge page, stop and report; do not work around it.
 4. When finished: `window.__download(window.__bpExport(), 'bp-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
-5. Stage that file from Downloads, run `python3 -I refresh/bp_build.py <raw.json> data/bass-pro/deals.json`. It prints the checks (scanned >= 85% of the list, no scan errors, kept >= 100, images >= 90%) and exits 1 if one fails.
+5. Stage that file from Downloads, run `python3 -I refresh/bp_build.py <raw.json> data/bass-pro/deals.json`. It prints the checks (scanned >= 85% of the list, no scan errors, kept >= 100, images >= 90%, each store's list read in full) and exits 1 if one fails.
 6. Commit only `data/bass-pro/deals.json` ("Refresh Bass Pro data YYYY-MM-DD") and push to `main`.
 
 ## The Brick (thebrick.com)
