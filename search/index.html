@@ -21,7 +21,7 @@
 
 <header class="wrap hero">
   <h1>Search every store</h1>
-  <p>One search across all the stores here. Find a product, brand or SKU at Canadian Tire, Home Hardware, RONA, Mark's, Home Depot, Amazon.ca and Bass Pro Shops, or switch on "New" to see what appeared in the latest update. Pick a location to keep only the stores near it.</p>
+  <p>One search across all the stores here. Find a product, brand or SKU at Canadian Tire, Home Hardware, RONA, Mark's, Home Depot, Amazon.ca and Bass Pro Shops, or switch on "New" to see what appeared in the latest update. Type a city or store in Location to keep only the stores near it.</p>
   <div class="stats" id="stats" aria-live="polite">Loading deals…</div>
 </header>
 
@@ -33,7 +33,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="q" placeholder="Search all stores: drill, jacket, DeWalt…" autocomplete="off" aria-label="Search products, brands or SKUs in every store">
       </label>
-      <div class="sel labeled loc"><span class="tag">Location</span><select id="loc" aria-label="Location: a store to search near"><option value="">Anywhere in Ontario</option></select></div>
+      <div class="sel labeled loc"><span class="tag">Location</span><select id="loc" aria-label="Location: type a city or store to search near"><option value="">Any city or store</option></select></div>
       <div class="sel labeled"><span class="tag">Within</span><select id="km" aria-label="Distance from the location" disabled>
         <option value="10">10 km</option>
         <option value="25">25 km</option>
@@ -157,7 +157,7 @@
   (function () {
     let loc = qs.get('loc'), km = +qs.get('km');
     if (loc == null) { try { const v = JSON.parse(localStorage.getItem('outlierSearchLoc') || 'null'); if (v) { loc = v.loc; km = v.km; } } catch (e) {} }
-    if (typeof loc === 'string' && /^[a-z0-9-]+\|\d{1,5}$/.test(loc)) state.loc = loc;
+    if (typeof loc === 'string' && /^([a-z0-9-]+\|\d{1,5}|city:[a-z0-9-]{2,60})$/.test(loc)) state.loc = loc;
     if (KMS.includes(km)) state.km = km;
   })();
 
@@ -173,12 +173,19 @@
   // Location: distance from a chosen store to every store that has a map position.
   // Online shops (Amazon.ca, Bass Pro Shops, The Brick) are not tied to a store, so distance never applies to them.
   const physical = (r) => !r.cfg.online && !r.cfg.zones;
+  const CITIES = new Map();  // slug -> { label, lat, lng, n }, built from the store addresses
   const RAD = Math.PI / 180;
   const hav = (a, b, c, d) => { const x = Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); };
   const fmtKm = (n) => (n < 10 ? n.toFixed(1) : String(Math.round(n))) + ' km';
   // null = no location chosen (or it has no map position); {pending} = its store list is still loading
   function origin() {
     if (!state.loc) return null;
+    if (state.loc.startsWith('city:')) {
+      // a city sits at the middle of its stores, so wait until every physical retailer has loaded before placing it
+      if (RET.some(r => physical(r) && r.state === 'loading')) return { pending: true };
+      const c = CITIES.get(state.loc.slice(5));
+      return c ? { lat: c.lat, lng: c.lng, label: c.label } : null;
+    }
     const [id, i] = state.loc.split('|');
     const r = RET.find(x => x.id === id);
     if (!r || r.state === 'error') return null;
@@ -309,12 +316,42 @@
     el.textContent = `Showing deals at stores within ${state.km} km of ${o.label}.` + (state.online && onl.length ? ` ${onl.join(', ')} sell online, so location does not apply to them.` : '');
   }
 
-  // The Location list holds every store that has a map position, from whichever stores have loaded so far.
+  // City of a store, read from its address: drop the postcode and province, keep the last piece ("428 Ellesmere Road, Scarborough, ON, M1R 4E6" is Scarborough).
+  const PROV = { ontario: 'ON', quebec: 'QC', alberta: 'AB', 'british columbia': 'BC', manitoba: 'MB', saskatchewan: 'SK', 'new brunswick': 'NB', 'nova scotia': 'NS', 'newfoundland and labrador': 'NL', 'prince edward island': 'PE', yukon: 'YT', 'northwest territories': 'NT', nunavut: 'NU' };
+  const CODES = new Set(Object.values(PROV));
+  const POSTAL = /[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/g;
+  const plain = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function cityOf(addr) {
+    let prov = '';
+    const parts = String(addr || '').replace(POSTAL, '').split(',').map(x => x.trim()).filter(Boolean).filter(x => {
+      const k = x.toLowerCase(), code = PROV[k] || (CODES.has(x.toUpperCase()) ? x.toUpperCase() : k === 'ont' ? 'ON' : '');
+      if (code) { prov = code; return false; }
+      return k !== 'canada';
+    });
+    let c = parts[parts.length - 1];
+    if (!c || /\d/.test(c)) return null;
+    if (c === c.toUpperCase()) c = c.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    return { name: c, prov: prov || 'ON' };
+  }
+
+  // The Location list holds every city that has a store, then every store with a map position, from whichever retailers have loaded so far.
   function locOpts() {
-    const sel = $('loc'), rows = [];
-    for (const r of RET) if (r.state === 'ok' && physical(r)) r.stores.forEach((s, i) => { if (s && s[3] != null && s[4] != null) rows.push([s[1] + ' · ' + r.name, r.id + '|' + i, s[2]]); });
+    const sel = $('loc'), rows = [], cities = new Map();
+    for (const r of RET) if (r.state === 'ok' && physical(r)) r.stores.forEach((s, i) => {
+      if (!s || s[3] == null || s[4] == null) return;
+      rows.push([s[1] + ' · ' + r.name, r.id + '|' + i, s[2]]);
+      const c = cityOf(s[2]); if (!c) return;
+      const slug = (plain(c.name) + '-' + c.prov.toLowerCase()).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const e = cities.get(slug) || { label: c.name + ', ' + c.prov, lat: 0, lng: 0, n: 0 };
+      e.lat += s[3]; e.lng += s[4]; e.n++; cities.set(slug, e);
+    });
+    CITIES.clear();
+    for (const [k, e] of cities) CITIES.set(k, { label: e.label, lat: e.lat / e.n, lng: e.lng / e.n, n: e.n });
     rows.sort((a, b) => a[0].localeCompare(b[0]));
-    sel.innerHTML = '<option value="">Anywhere in Ontario</option>' + rows.map(([t, v, a]) => `<option value="${esc(v)}" data-sub="${esc(a || '')}">${esc(t)}</option>`).join('');
+    const cityRows = [...CITIES].sort((a, b) => a[1].label.localeCompare(b[1].label));
+    sel.innerHTML = '<option value="">Any city or store</option>' +
+      cityRows.map(([k, c]) => `<option value="city:${esc(k)}" data-sub="City · ${c.n} store${c.n === 1 ? '' : 's'}">${esc(c.label)}</option>`).join('') +
+      rows.map(([t, v, a]) => `<option value="${esc(v)}" data-sub="${esc(a || '')}">${esc(t)}</option>`).join('');
     sel.value = state.loc;
     StorePicker.refresh(sel);
   }
@@ -413,7 +450,7 @@
     RET = d.retailers.filter(x => x.live && CFG[x.id]).map(x => ({ id: x.id, name: x.name, path: x.path, cfg: CFG[x.id], items: [], stores: [], state: 'loading' }));
     RET.forEach(r => state.on.add(r.id));
     $('chips').innerHTML = RET.map(r => `<label class="chip"><input type="checkbox" data-r="${esc(r.id)}" checked>${esc(r.name)} <small id="n-${esc(r.id)}">…</small></label>`).join('');
-    if (state.loc && !RET.some(r => r.id === state.loc.split('|')[0])) state.loc = '';
+    if (state.loc && !state.loc.startsWith('city:') && !RET.some(r => r.id === state.loc.split('|')[0])) state.loc = '';
     wire(); note(); render(true);
     RET.forEach(r => {
       fetch('../' + r.cfg.data).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
