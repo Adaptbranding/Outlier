@@ -41,7 +41,7 @@ body { background: linear-gradient(180deg, var(--tint) 0, #fff 360px) no-repeat;
 .sel select { appearance: none; height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 0 34px 0 14px; max-width: 230px; cursor: pointer; }
 .sel::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); translate: 0 -70%; rotate: 45deg; pointer-events: none; }
 .sel select:disabled { opacity: .45; cursor: not-allowed; }
-.sel .tag { position: absolute; left: 14px; top: 5px; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); pointer-events: none; }
+.sel .tag { white-space: nowrap; position: absolute; left: 14px; top: 5px; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); pointer-events: none; }
 .sel.labeled select { padding-top: 14px; padding-bottom: 0; height: 44px; }
 .sel.labeled select { padding-left: 14px; }
 
@@ -326,3 +326,5 @@ a.tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var
 @media (max-width: 640px) { .sel.sp .sp-input { width: 100%; } .sp-list { max-width: 100%; width: 100%; } }
 .sel.loc.sp .sp-input { width: 260px; }
 @media (max-width: 640px) { .sel.loc { flex-basis: 100%; } }
+
+.sel.onl select { min-width: 124px; }
