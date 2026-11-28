@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/site.css?v=16">
 </head>
 <body>
 <header class="site">
@@ -103,6 +103,7 @@
 
 <script src="../assets/saved.js?v=2"></script>
 <script src="../assets/pricefilter.js?v=2"></script>
+<script src="../assets/storepicker.js?v=1"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -154,7 +155,7 @@
   function storeOpts() {
     PROV = STORES.map(provOf);
     const sorted = STORES.map((s, i) => [s[1], i]).sort((a, b) => a[0].localeCompare(b[0]));
-    $('store').insertAdjacentHTML('beforeend', sorted.map(([name, i]) => `<option value="${i}">${esc(name)}${PROV[i] ? ', ' + PROV[i] : ''}</option>`).join(''));
+    $('store').insertAdjacentHTML('beforeend', sorted.map(([name, i]) => `<option value="${i}" data-sub="${esc(STORES[i][2] || '')}">${esc(name)}${PROV[i] ? ', ' + PROV[i] : ''}</option>`).join(''));
     const names = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan' };
     const have = [...new Set(PROV.filter(Boolean))].sort((a, b) => (names[a] || a).localeCompare(names[b] || b));
     $('prov').insertAdjacentHTML('beforeend', have.map(p => `<option value="${p}">${esc(names[p] || p)}</option>`).join(''));
@@ -332,7 +333,7 @@
   }
 
   Promise.all(['deals', 'clearance'].map(n => fetch('../data/home-depot/' + n + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })))
-    .then(([data, clr]) => { prepare(data, clr); initPrice(); storeOpts(); wire(); summary(); render(true); })
+    .then(([data, clr]) => { prepare(data, clr); initPrice(); storeOpts(); wire(); StorePicker.mount($('store')); summary(); render(true); })
     .catch(err => { $('stats').textContent = 'The deals could not load (' + err.message + '). Reload the page to try again.'; });
 })();
 </script>

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/site.css?v=16">
 </head>
 <body>
 <header class="site">
@@ -90,6 +90,7 @@
 
 <script src="../assets/saved.js?v=2"></script>
 <script src="../assets/pricefilter.js?v=2"></script>
+<script src="../assets/storepicker.js?v=1"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -280,7 +281,7 @@
   }
 
   fetch('../data/brick/deals.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(data => { prepare(data); initPrice(); storeOpts(); wire(); summary(); render(true); })
+    .then(data => { prepare(data); initPrice(); storeOpts(); wire(); StorePicker.mount($('store')); summary(); render(true); })
     .catch(err => { $('stats').textContent = 'The deals could not load (' + err.message + '). Reload the page to try again.'; });
 })();
 </script>
