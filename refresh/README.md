@@ -1,6 +1,6 @@
 # Daily refresh runbook
 
-Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's)" (6:34 am ET) in the owner's Chrome.
+Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's)" (6:34 am ET) in the owner's Chrome.
 Every request is one the retailer's own site makes: one at a time per site with a 350 ms pause (Mark's: up to 6 at a time with a 150 ms pause, see its section).
 
 ## Run all four at the same time
@@ -242,3 +242,17 @@ The Brick prices online by "zone", not by store, and every Ontario store belongs
 6. Commit only `data/brick/deals.json` ("Refresh The Brick data YYYY-MM-DD") and push to `main`.
 
 Store list check: the zone map was made on 2026-11-26 by entering each store's postal code in the site header and reading the zone from the cart. Re-check it if The Brick opens or closes stores. Hamilton East was not tested. Prices are online prices; in-store prices may differ, and the page says so.
+
+## Leon's (leons.ca)
+
+Leon's prices online by "zone", like The Brick (the two share a platform), and every Ontario store belongs to one zone. `refresh/leons_stores.json` lists the 44 Ontario stores with their zone (ZOA, ZOB, ZOC, ZOW, 169, and single-store zones such as FCH), address and map position; `leons_build.py` gives each store its zone's price, so the page can show what each store's area pays and Search all can filter by distance. The scan reads the public product feed (`/collections/all/products.json`, 250 products a page, about 4 MB a page, about 18,600 products), so no store has to be selected.
+
+1. Open any page on https://www.leons.ca (for example /collections/clearance) in a new tab, signed out. Do not change the store or postal code. If a cookie banner shows, choose the most private option.
+2. Paste `refresh/leons_scan.js` (returns "started"), then `refresh/keepalive.js` and check `window.__keepState` is "open".
+3. Poll with `JSON.stringify({phase:__L.phase,cur:__L.cur,pages:__L.pages,seen:__L.seen,keep:Object.keys(__L.items).length,errs:__L.errs.length,fin:__L.fin})` (about 10-15 minutes: the whole catalogue, then the clearance collection).
+   If `errs` keeps growing or a challenge page shows, stop and report; do not work around it.
+4. When `fin` is true: `window.__download(window.__leonsExport(), 'leons-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
+5. Stage that file from Downloads and run `python3 -I refresh/leons_build.py <raw.json> data/leons/deals.json refresh/leons_stores.json`. Checks: scanned at least 15,000 products, no scan errors, kept at least 100, images at least 90%, every store's zone was in the scan, "Other" category under 15%. Exit status 1 if one fails.
+6. Commit only `data/leons/deals.json` ("Refresh Leon's data YYYY-MM-DD") and push to `main`.
+
+Store list check: the zone map was made on 2026-11-30 by entering each store's postal code in the site header and reading the zone and store the site picked (the site reloads after each change). Kingston's postal code resolves to the Scarborough store and ZOA zone on the site, so Kingston uses ZOA; the Etobicoke and Oakville stores have Mississauga addresses. Re-check the list if Leon's opens or closes stores (the stores page is /pages/store-listings). Prices are online prices; in-store prices may differ, and the page says so.

@@ -1,0 +1,358 @@
+{
+ "checked": "2026-11-30",
+ "note": "store -> online price zone, read from leons.ca after entering each store's postal code (the site's own lookup). Kingston's postal code resolves to the Scarborough store and the ZOA zone on the site, so Kingston uses ZOA; its map position is from its store page. Etobicoke and Oakville stores are at Mississauga addresses.",
+ "stores": [
+  {
+   "code": "BA",
+   "name": "Barrie",
+   "address": "81 Bryne Drive, Barrie, ON L4N 8V8",
+   "lat": 44.354027,
+   "lng": -79.691366,
+   "zone": "ZOB"
+  },
+  {
+   "code": "BB",
+   "name": "Bracebridge",
+   "address": "6 Robert Dollar Drive, Bracebridge, ON P1L 1P9",
+   "lat": 45.024935,
+   "lng": -79.31322,
+   "zone": "FBB"
+  },
+  {
+   "code": "BR",
+   "name": "Brampton",
+   "address": "10081 McLaughlin Road North, Brampton, ON L7A 2X5",
+   "lat": 43.696077,
+   "lng": -79.797588,
+   "zone": "ZOA"
+  },
+  {
+   "code": "BF",
+   "name": "Brantford",
+   "address": "218 Henry Street Building B, Brantford, ON N3S 7R4",
+   "lat": 43.155105,
+   "lng": -80.240117,
+   "zone": "ZOB"
+  },
+  {
+   "code": "BK",
+   "name": "Brockville",
+   "address": "2399 Parkedale Ave, Brockville, ON K6V 3G9",
+   "lat": 44.585876,
+   "lng": -75.690875,
+   "zone": "ZOC"
+  },
+  {
+   "code": "BU",
+   "name": "Burlington",
+   "address": "3167 North Service Road, Burlington, ON L7N 3G2",
+   "lat": 43.362194,
+   "lng": -79.793222,
+   "zone": "ZOA"
+  },
+  {
+   "code": "CH",
+   "name": "Chatham",
+   "address": "24115 St Clair Rd – Hwy #40 N, Chatham, ON N7M 5J2",
+   "lat": 42.43486,
+   "lng": -82.22331,
+   "zone": "FCH"
+  },
+  {
+   "code": "CD",
+   "name": "Collingwood",
+   "address": "4473 County Road 124, Collingwood, ON L9Y 3Z1",
+   "lat": 44.46674,
+   "lng": -80.20994,
+   "zone": "FCD"
+  },
+  {
+   "code": "CN",
+   "name": "Cornwall",
+   "address": "1360 Marleau Ave, Cornwall, ON K6H 2W8",
+   "lat": 45.036138,
+   "lng": -74.712108,
+   "zone": "ZOC"
+  },
+  {
+   "code": "DF",
+   "name": "Danforth",
+   "address": "2872 Danforth Avenue, Toronto, ON M4C 1M1",
+   "lat": 43.68993,
+   "lng": -79.294101,
+   "zone": "ZOA"
+  },
+  {
+   "code": "ET",
+   "name": "Etobicoke",
+   "address": "2070 Dundas Street East, Mississauga, ON L4X 1L9",
+   "lat": 43.62278,
+   "lng": -79.56891,
+   "zone": "ZOA"
+  },
+  {
+   "code": "GU",
+   "name": "Guelph",
+   "address": "121 Silvercreek Parkway North, Guelph, ON N1H 3T3",
+   "lat": 43.540139,
+   "lng": -80.280445,
+   "zone": "ZOB"
+  },
+  {
+   "code": "HM",
+   "name": "Hamilton",
+   "address": "1599 Stone Church Road East, Hamilton, ON L8W 3P8",
+   "lat": 43.194663,
+   "lng": -79.821191,
+   "zone": "ZOA"
+  },
+  {
+   "code": "HV",
+   "name": "Huntsville",
+   "address": "67 Silverwood Drive, Huntsville, ON P1H 2K2",
+   "lat": 45.329875,
+   "lng": -79.234468,
+   "zone": "FHV"
+  },
+  {
+   "code": "69",
+   "name": "Kapuskasing",
+   "address": "49 McPherson Avenue, Kapuskasing, ON P5N 1V3",
+   "lat": 49.41659,
+   "lng": -82.425346,
+   "zone": "169"
+  },
+  {
+   "code": "KI",
+   "name": "Kingston",
+   "address": "2730 Princess Street, Kingston, ON K7P 2W6",
+   "lat": 44.259576,
+   "lng": -76.580446,
+   "zone": "ZOA"
+  },
+  {
+   "code": "KT",
+   "name": "Kitchener",
+   "address": "286 Fairway Road, Kitchener, ON N2C 1W9",
+   "lat": 43.42144,
+   "lng": -80.441295,
+   "zone": "ZOB"
+  },
+  {
+   "code": "LD",
+   "name": "London",
+   "address": "947 Wharncliffe Road South, London, ON N6L 1J9",
+   "lat": 42.939328,
+   "lng": -81.259043,
+   "zone": "ZOC"
+  },
+  {
+   "code": "MI",
+   "name": "Mississauga North",
+   "address": "201 Britannia Road E, Mississauga, ON L4Z 3X8",
+   "lat": 43.63087,
+   "lng": -79.674461,
+   "zone": "ZOA"
+  },
+  {
+   "code": "NW",
+   "name": "Newmarket",
+   "address": "25 Harry Walker Parkway, Newmarket, ON L3Y 7B3",
+   "lat": 44.073951,
+   "lng": -79.425474,
+   "zone": "ZOA"
+  },
+  {
+   "code": "NL",
+   "name": "Niagara on the Lake",
+   "address": "440 Taylor Road, Niagara on the Lake, ON L0S 1J0",
+   "lat": 43.15884,
+   "lng": -79.170488,
+   "zone": "ZOB"
+  },
+  {
+   "code": "NO",
+   "name": "North Bay",
+   "address": "2167 Algonquin Avenue, North Bay, ON P1B 4Z3",
+   "lat": 46.334161,
+   "lng": -79.466193,
+   "zone": "FNO"
+  },
+  {
+   "code": "EM",
+   "name": "Oakville",
+   "address": "3050 Vega Boulevard, Oakville, ON L5L 5X8",
+   "lat": 43.514089,
+   "lng": -79.693538,
+   "zone": "ZOA"
+  },
+  {
+   "code": "OV",
+   "name": "Orangeville",
+   "address": "95 First Street Building H, Orangeville, ON L9W 1G2",
+   "lat": 43.9287,
+   "lng": -80.09735,
+   "zone": "ZOB"
+  },
+  {
+   "code": "OR",
+   "name": "Orillia",
+   "address": "555 Memorial Avenue, Orillia, ON L3V 0T7",
+   "lat": 44.597599,
+   "lng": -79.424163,
+   "zone": "FOR"
+  },
+  {
+   "code": "OT",
+   "name": "Ottawa",
+   "address": "1718 Heron Road, Ottawa, ON K1V 6A1",
+   "lat": 45.379927,
+   "lng": -75.642015,
+   "zone": "ZOC"
+  },
+  {
+   "code": "TT",
+   "name": "Ottawa West",
+   "address": "2600 Queensview Drive, Ottawa, ON K2B 8H6",
+   "lat": 45.354081,
+   "lng": -75.785058,
+   "zone": "ZOC"
+  },
+  {
+   "code": "OS",
+   "name": "Owen Sound",
+   "address": "1350 16th Street East, Unit 001, Owen Sound, ON N4K 6N7",
+   "lat": 44.575168,
+   "lng": -80.919195,
+   "zone": "FOS"
+  },
+  {
+   "code": "PB",
+   "name": "Peterborough",
+   "address": "1731 Lansdowne Street W, Peterborough, ON K9K 1R2",
+   "lat": 44.275689,
+   "lng": -78.371307,
+   "zone": "FPB"
+  },
+  {
+   "code": "RH",
+   "name": "Richmond Hill",
+   "address": "10875 Yonge Street, Richmond Hill, ON L4C 3E3",
+   "lat": 43.892367,
+   "lng": -79.442045,
+   "zone": "ZOA"
+  },
+  {
+   "code": "SR",
+   "name": "Sarnia",
+   "address": "1000 Barclay Drive, Sarnia, ON N7S 6M6",
+   "lat": 43.013376,
+   "lng": -82.352001,
+   "zone": "ZOC"
+  },
+  {
+   "code": "SM",
+   "name": "Sault Ste Marie",
+   "address": "682 Second Line East, Sault Ste. Marie, ON P6B 4K3",
+   "lat": 46.53845,
+   "lng": -84.318287,
+   "zone": "ZOC"
+  },
+  {
+   "code": "SC",
+   "name": "Scarborough",
+   "address": "20 McLevin Avenue, Scarborough, ON M1B 2V5",
+   "lat": 43.798866,
+   "lng": -79.239451,
+   "zone": "ZOA"
+  },
+  {
+   "code": "SO",
+   "name": "Simcoe",
+   "address": "24 Norfolk Street, Simcoe, ON N3Y 5C6",
+   "lat": 42.83768,
+   "lng": -80.30418,
+   "zone": "FSO"
+  },
+  {
+   "code": "SF",
+   "name": "Stratford",
+   "address": "2977 Forest Rd, Stratford, ON N5A 6S5",
+   "lat": 43.369479,
+   "lng": -80.933988,
+   "zone": "FSF"
+  },
+  {
+   "code": "SU",
+   "name": "Sudbury",
+   "address": "817 Notre Dame Avenue, Sudbury, ON P3A 2T2",
+   "lat": 46.511685,
+   "lng": -80.986241,
+   "zone": "ZOC"
+  },
+  {
+   "code": "TB",
+   "name": "Thunder Bay",
+   "address": "799 Fort William Road, Thunder Bay, ON P7B 3A2",
+   "lat": 48.408282,
+   "lng": -89.240095,
+   "zone": "ZOW"
+  },
+  {
+   "code": "TR",
+   "name": "Trenton",
+   "address": "2 Douglas Road, Trenton, ON K8V 5P8",
+   "lat": 44.12952,
+   "lng": -77.58159,
+   "zone": "FTR"
+  },
+  {
+   "code": "VN",
+   "name": "Vaughan",
+   "address": "299 Bass Pro Mills Drive, Concord, ON L4K 5Z6",
+   "lat": 43.821046,
+   "lng": -79.543979,
+   "zone": "ZOA"
+  },
+  {
+   "code": "WD",
+   "name": "Welland",
+   "address": "803 Niagara Street, Welland, ON L3C 1M3",
+   "lat": 43.016019,
+   "lng": -79.250211,
+   "zone": "ZOB"
+  },
+  {
+   "code": "01",
+   "name": "Weston",
+   "address": "10 Suntract Road, Toronto, ON M9N 3N9",
+   "lat": 43.714123,
+   "lng": -79.513915,
+   "zone": "ZOA"
+  },
+  {
+   "code": "HY",
+   "name": "Whitby",
+   "address": "1500 Victoria Street East, Whitby, ON L1N 9M3",
+   "lat": 43.86702,
+   "lng": -78.90831,
+   "zone": "ZOA"
+  },
+  {
+   "code": "WI",
+   "name": "Windsor",
+   "address": "700 Division Road, Windsor, ON N8X 0A7",
+   "lat": 42.270244,
+   "lng": -83.000725,
+   "zone": "ZOC"
+  },
+  {
+   "code": "WS",
+   "name": "Woodstock",
+   "address": "905 Dundas Street, Woodstock, ON N4S 1G9",
+   "lat": 43.133195,
+   "lng": -80.73523,
+   "zone": "FWS"
+  }
+ ]
+}

@@ -71,3 +71,10 @@ Open any thebrick.com page (for example https://www.thebrick.com/collections/las
 refresh/brick_scan.js (it returns "started"), then refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the runbook's
 Brick one-liner. Export with the runbook's Brick step 4 and build with step 5. The export has no stores, so report `seen`
 (products read), the number of kept items and errs instead of the store numbers.
+
+## Leon's
+
+Open any leons.ca page (for example https://www.leons.ca/collections/clearance) in your tab, signed out, and leave the store and postal code alone. Paste
+refresh/leons_scan.js (it returns "started"), then refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the runbook's
+Leon's one-liner (about 10-15 minutes). Export with the runbook's Leon's step 4 and build with step 5. The export has no stores, so report `seen`
+(products read), the number of kept items and errs instead of the store numbers.

@@ -63,6 +63,14 @@
       "logo": null,
       "tagline": "Ontario stores \u00b7 online prices \u00b7 50% off or more",
       "live": true
+    },
+    {
+      "id": "leons",
+      "name": "Leon's",
+      "path": "leons/",
+      "logo": null,
+      "tagline": "Ontario stores \u00b7 online prices \u00b7 50% off or more",
+      "live": true
     }
   ]
 }
