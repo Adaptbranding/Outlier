@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=17">
+<link rel="stylesheet" href="../assets/site.css?v=18">
 </head>
 <body>
 <header class="site">
@@ -33,6 +33,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="q" placeholder="Search all stores: drill, jacket, DeWalt…" autocomplete="off" aria-label="Search products, brands or SKUs in every store">
       </label>
+      <div class="sel labeled ms" id="storesel"><span class="tag">Stores</span><button type="button" class="ms-btn" id="storebtn" aria-expanded="false" aria-controls="chips">All stores</button>
+        <div class="ms-panel" id="chips" role="group" aria-label="Stores to search" hidden></div></div>
       <div class="sel labeled loc"><span class="tag">Location</span><select id="loc" aria-label="Location: type a city or store to search near"><option value="">Any city or store</option></select></div>
       <div class="sel labeled"><span class="tag">Within</span><select id="km" aria-label="Distance from the location" disabled>
         <option value="10">10 km</option>
@@ -65,7 +67,6 @@
         <option value="90">90% or more</option>
       </select></div>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Stores to search"></div>
     <p class="loadnote" id="loadnote" aria-live="polite"></p>
     <p class="loadnote" id="locnote" aria-live="polite"></p>
   </div>
@@ -308,13 +309,14 @@
 
   function emptyHint() {
     const loading = RET.some(r => r.state === 'loading');
+    if (!state.on.size) return 'No stores are selected. Choose at least one in the Stores menu.';
     if (loading) return 'Still loading the stores. Results will appear as they arrive.';
     if (state.when) {
       const tracked = RET.some(r => (r.items || []).some(i => i.first));
       return tracked ? 'Nothing new matches these filters. Try a longer window, another word, or "All deals".'
         : 'New-deal tracking starts with the next daily update, so nothing is marked new yet. Check back tomorrow.';
     }
-    return 'Try another word, a lower discount, or turn more stores on.';
+    return 'Try another word, a lower discount, or add stores in the Stores menu.';
   }
 
   function locNote() {
@@ -422,6 +424,19 @@
     $('dlg').scrollTop = 0;
   }
 
+  // Stores menu: a dropdown with a checkbox per store. The button names what is picked.
+  function storeLabel() {
+    const n = state.on.size, all = n === RET.length;
+    const one = n === 1 ? RET.find(r => state.on.has(r.id)) : null;
+    $('storebtn').textContent = all ? 'All stores' : !n ? 'No stores' : one ? one.name : n + ' of ' + RET.length + ' stores';
+    $('storesel').classList.toggle('on', !all);
+  }
+  function storeMenu(open) {
+    if (open === undefined) open = $('chips').hidden;
+    $('chips').hidden = !open;
+    $('storebtn').setAttribute('aria-expanded', String(open));
+  }
+
   function wire() {
     PriceFilter.mount($('pricef'), () => render(true));
     const set = (k, v) => { state[k] = v; syncUrl(); render(true); };
@@ -437,8 +452,18 @@
     $('chips').addEventListener('change', e => {
       const cb = e.target.closest('input[data-r]'); if (!cb) return;
       if (cb.checked) state.on.add(cb.dataset.r); else state.on.delete(cb.dataset.r);
-      render(true);
+      storeLabel(); render(true);
     });
+    $('chips').addEventListener('click', e => {
+      const b = e.target.closest('button[data-all]'); if (!b) return;
+      const on = b.dataset.all === '1';
+      $('chips').querySelectorAll('input[data-r]').forEach(cb => { cb.checked = on; if (on) state.on.add(cb.dataset.r); else state.on.delete(cb.dataset.r); });
+      storeLabel(); render(true);
+    });
+    $('storebtn').addEventListener('click', () => storeMenu());
+    document.addEventListener('click', e => { if (!$('chips').hidden && !$('storesel').contains(e.target)) storeMenu(false); });
+    $('storesel').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chips').hidden) { storeMenu(false); $('storebtn').focus(); } });
+    $('storesel').addEventListener('focusout', e => { if (e.relatedTarget && !$('storesel').contains(e.relatedTarget)) storeMenu(false); });
     $('more').addEventListener('click', () => { shown += PAGE; render(false); });
     $('list').addEventListener('click', e => { const b = e.target.closest('button[data-stores]'); if (b) openStores(+b.dataset.stores); });
     $('dclose').addEventListener('click', () => $('dlg').close());
@@ -459,7 +484,9 @@
   fetch('../retailers.json').then(r => r.json()).then(d => {
     RET = d.retailers.filter(x => x.live && CFG[x.id]).map(x => ({ id: x.id, name: x.name, path: x.path, cfg: CFG[x.id], items: [], stores: [], state: 'loading' }));
     RET.forEach(r => state.on.add(r.id));
-    $('chips').innerHTML = RET.map(r => `<label class="chip"><input type="checkbox" data-r="${esc(r.id)}" checked>${esc(r.name)} <small id="n-${esc(r.id)}">…</small></label>`).join('');
+    $('chips').innerHTML = '<div class="ms-top"><button type="button" data-all="1">Select all</button><button type="button" data-all="0">Clear all</button></div>' +
+      RET.map(r => `<label class="ms-opt"><input type="checkbox" data-r="${esc(r.id)}" checked><span>${esc(r.name)}</span><small id="n-${esc(r.id)}">…</small></label>`).join('');
+    storeLabel();
     if (state.loc && !state.loc.startsWith('city:') && !RET.some(r => r.id === state.loc.split('|')[0])) state.loc = '';
     wire(); note(); render(true);
     RET.forEach(r => {
