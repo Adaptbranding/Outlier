@@ -1,6 +1,6 @@
 # Daily refresh runbook
 
-Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's)" (6:34 am ET) in the owner's Chrome.
+Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's + Sport Chek + Best Buy)" (6:34 am ET) in the owner's Chrome.
 Every request is one the retailer's own site makes: one at a time per site with a 350 ms pause (Mark's: up to 6 at a time with a 150 ms pause, see its section).
 
 ## Run all four at the same time
@@ -134,6 +134,19 @@ Same platform as Canadian Tire and Mark's (sportchek.ca, banner `SC`). Clearance
 7. Commit only `data/sport-chek/deals.json` and push to `main`.
 
 Finding a store's id: the store picker changes `?store=<id>` in the address bar (the id is not in the page). Ids seen: Barrie - Park Place 5148, Toronto - Eaton Centre 401, Ottawa - Rideau Centre 5165, Ottawa - St. Laurent 330, London - White Oaks 291, Kingston - Cataraqui 322, Hamilton - Lime Ridge 299, Windsor - Devonshire 394, Sudbury - New Sudbury 353, Kitchener - Fairview Park 377. The scan itself reads every id from the store API.
+
+## Best Buy (bestbuy.ca)
+
+Best Buy Canada prices are the same at every store; what differs is which stores have units for pickup. The scan keeps only items Best Buy sells itself (marketplace sellers are left out), that the site lists at 50% off or more, and that are not Open Box. Best Buy's own "On Clearance" list has no "was" price (regular and sale price are equal), so it is not used. The search API's own facets do the filtering (`discount0enrchstring:50% Off or More;soldandshippedby0enrchstring:Best Buy`, about 540 items). Stock comes from the site's availability endpoint (`/ecomm-api/availability/products`, 40 products x all Ontario locations per request, `quantityOnHand` with `hasInventory`). Express kiosks never hold stock and are left out; Best Buy Mobile and Appliance Clearance Centre locations stay in. An item in stock at every Ontario location is left out.
+
+1. Open https://www.bestbuy.ca/en-ca/collection/best-buy-clearance/113065 in a new Chrome tab, signed out. Any bestbuy.ca page works; the scan is same-origin and never changes the selected store.
+2. Paste `refresh/bb_scan.js`, then `refresh/keepalive.js` in the same tab and check `window.__keepState` is `open`. About 3-5 minutes, one request at a time with a 400 ms pause. Phases: stores, list, cats, stock. Poll with `JSON.stringify({phase:__BB.phase,done:__BB.done,total:__BB.total,stores:__BB.stores.length,items:Object.keys(__BB.items).length,cats:Object.keys(__BB.cat).length,stock:Object.keys(__BB.stock).length,errs:__BB.errs.length,fatal:__BB.fatal,fin:__BB.finished})`. A 403/429/503 stops the scan (`fatal`): do not work around it.
+3. When `fin` is true: `window.__bbDownload(window.__bbExport(), 'best-buy-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name).
+4. Stage the file, run `python3 -I refresh/build_data.py <raw.json> data/best-buy/deals.json bb`.
+5. Checks before pushing: stores >= 80, items >= 100, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items, errs == 0 in the export.
+6. Commit only `data/best-buy/deals.json` and push to `main`.
+
+On 2026-12-01: 93 Ontario locations, 542 items sold by Best Buy at 50% off or more, 390 in stock at some Ontario location (43 at only one), 150 with no Ontario stock. The "was" price is Best Buy's own regular price and can be inflated.
 
 ## Amazon.ca
 

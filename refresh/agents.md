@@ -84,3 +84,9 @@ Leon's one-liner (about 10-15 minutes). Export with the runbook's Leon's step 4 
 Open https://www.sportchek.ca/en/sale-clearance/clearance.html in your tab, signed out, scroll to the top and leave the store alone. Paste refresh/sc_hook.js,
 click "Goto Next Page" (page 2) and wait about 5 s, then paste refresh/sc_scan.js and refresh/keepalive.js, and check `window.__keepState` is "open".
 Poll with the README's Sport Chek one-liner (about 1-2 hours). Export and build with the README's Sport Chek steps 4 and 5. Report the store count, kept items and errs.
+
+## Best Buy
+
+Open https://www.bestbuy.ca/en-ca/collection/best-buy-clearance/113065 in your tab, signed out, and leave the store alone. Paste refresh/bb_scan.js, then
+refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the README's Best Buy one-liner (about 3-5 minutes). Export and build with the README's
+Best Buy steps 3 and 4 (`build_data.py ... bb`). Report the store count, kept items, single-store items and errs.

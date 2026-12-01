@@ -1,7 +1,7 @@
 import json, re, sys, math
 
 raw_path, out_path = sys.argv[1], sys.argv[2]
-retailer = sys.argv[3] if len(sys.argv) > 3 else "ct"  # "ct" (default, also Mark's), "hh", "ra", "hd" (Home Depot, all of Canada), "hdc" (Home Depot clearance: no regular price, so orig is 0) or "am" (Amazon.ca: one online "store")
+retailer = sys.argv[3] if len(sys.argv) > 3 else "ct"  # "ct" (default, also Mark's), "hh", "ra", "hd" (Home Depot, all of Canada), "hdc" (Home Depot clearance: no regular price, so orig is 0), "am" (Amazon.ca: one online "store") or "bb" (Best Buy Canada)
 with open(raw_path, encoding="utf-8") as f:
     raw = json.load(f)
 
@@ -62,6 +62,9 @@ elif retailer == "am":
 elif retailer in ("hd", "hdc"):
     path_re = re.compile(r"^/product/[a-z0-9\-]+/\d+$")
     img_re = re.compile(r"^https://images\.homedepot\.ca/productimages/p_[A-Za-z0-9\-]+\.jpg(\?product-images=[a-z]+)?$")
+elif retailer == "bb":
+    path_re = re.compile(r"^/en-ca/product/[a-z0-9\-]+/[a-z]?\d+$")
+    img_re = re.compile(r"^multimedia/products/\d+x\d+/\d+/\d+/\d+\.(jpg|png)$")
 elif retailer == "ra":
     path_re = re.compile(r"^/en/product/[a-z0-9\-]+$")
     img_re = re.compile(r"^https://cdn\.rona\.ca/images/[A-Za-z0-9_\-]+\.jpg$")

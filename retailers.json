@@ -79,6 +79,14 @@
       "logo": null,
       "tagline": "Ontario stores \u00b7 clearance stock \u00b7 50% off or more",
       "live": true
+    },
+    {
+      "id": "best-buy",
+      "name": "Best Buy",
+      "path": "best-buy/",
+      "logo": null,
+      "tagline": "Ontario stores \u00b7 in-store pickup stock \u00b7 50% off or more",
+      "live": true
     }
   ]
 }
