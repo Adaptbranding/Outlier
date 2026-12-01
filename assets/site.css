@@ -32,7 +32,7 @@ body { background: linear-gradient(180deg, var(--tint) 0, #fff 360px) no-repeat;
 .stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Controls */
-.controls { position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 12px 0 10px; }
+.controls { position: relative; z-index: 5; background: rgba(255, 255, 255, .92); border-bottom: 1px solid var(--line); padding: 12px 0 10px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .search { flex: 1 1 150px; position: relative; }
 .search input { width: 100%; height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 0 14px 0 40px; }
@@ -109,7 +109,6 @@ footer p { margin: 10px 0 0; }
 @media (max-width: 640px) {
   .wrap { padding: 0 14px; }
   .hero { padding-block: 26px 14px; }
-  .controls { position: static; backdrop-filter: none; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .body { padding: 10px 12px 12px; }
   .price strong { font-size: 1.25rem; }
@@ -345,3 +344,12 @@ a.tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var
 .ms-opt span { flex: 1; font-weight: 500; }
 .ms-opt small { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .sel.ms { flex-basis: 100%; } .ms-btn { width: 100%; } .ms-panel { width: 100%; max-width: none; } }
+
+/* Back-to-top button on every page (added by nav.js); appears once the page is scrolled down */
+.totop { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 6px 18px rgba(15, 19, 25, .22); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
+.totop.show { opacity: 1; visibility: visible; transform: none; }
+.totop:hover { background: #2a3240; }
+.totop:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.totop svg { width: 22px; height: 22px; }
+@media (max-width: 640px) { .totop { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .totop { transition: none; transform: none; } }

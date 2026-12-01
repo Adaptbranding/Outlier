@@ -47,3 +47,21 @@ document.addEventListener('error', (e) => {
   const img = e.target;
   if (img && img.tagName === 'IMG' && /^https:\/\/cdn\.rona\.ca\/images\/[A-Za-z0-9_\-]+_L\.jpg$/.test(img.src)) img.src = img.src.replace(/_L\.jpg$/, '_M.jpg');
 }, true);
+
+// Back-to-top button on every page: shows after scrolling down a screen or so, and returns to the top of the page.
+(function () {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'totop'; b.title = 'Back to top'; b.setAttribute('aria-label', 'Back to top');
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+  document.body.appendChild(b);
+  let on = false;
+  const update = () => { const s = window.scrollY > 600; if (s !== on) { on = s; b.classList.toggle('show', s); } };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+  b.addEventListener('click', () => {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    const home = document.querySelector('.brand-link');  // keyboard users continue from the top of the page
+    if (home) home.focus({ preventScroll: true });
+  });
+})();
