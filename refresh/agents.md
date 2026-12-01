@@ -78,3 +78,9 @@ Open any leons.ca page (for example https://www.leons.ca/collections/clearance) 
 refresh/leons_scan.js (it returns "started"), then refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the runbook's
 Leon's one-liner (about 10-15 minutes). Export with the runbook's Leon's step 4 and build with step 5. The export has no stores, so report `seen`
 (products read), the number of kept items and errs instead of the store numbers.
+
+## Sport Chek
+
+Open https://www.sportchek.ca/en/sale-clearance/clearance.html in your tab, signed out, scroll to the top and leave the store alone. Paste refresh/sc_hook.js,
+click "Goto Next Page" (page 2) and wait about 5 s, then paste refresh/sc_scan.js and refresh/keepalive.js, and check `window.__keepState` is "open".
+Poll with the README's Sport Chek one-liner (about 1-2 hours). Export and build with the README's Sport Chek steps 4 and 5. Report the store count, kept items and errs.

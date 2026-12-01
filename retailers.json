@@ -71,6 +71,14 @@
       "logo": null,
       "tagline": "Ontario stores \u00b7 online prices \u00b7 50% off or more",
       "live": true
+    },
+    {
+      "id": "sport-chek",
+      "name": "Sport Chek",
+      "path": "sport-chek/",
+      "logo": null,
+      "tagline": "Ontario stores \u00b7 clearance stock \u00b7 50% off or more",
+      "live": true
     }
   ]
 }

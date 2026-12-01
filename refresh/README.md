@@ -121,6 +121,20 @@ Same platform as Canadian Tire (marks.com). The sale lists show one price for ev
 6. Checks before pushing: stores >= 120, items >= 50, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items.
 7. Commit only `data/marks/deals.json` and push to `main`.
 
+## Sport Chek
+
+Same platform as Canadian Tire and Mark's (sportchek.ca, banner `SC`). Clearance prices are the same at every store, so the "outliers" are items that only some Ontario stores have in stock: the per-store product lookup (`/api/v1/product/api/v1/product/productFamilyList?storeName=<id>&baseStoreId=SC`, up to 250 products per request) returns `fulfillment.quantity` for each store. An item in stock at every Ontario store is left out, like Mark's. Sport Chek has about 84 Ontario stores and about 4,470 clearance products. Checked 2026-12-01: the same 40 items, in the same order and at the same prices, came back for 10 Ontario stores.
+
+1. Open https://www.sportchek.ca/en/sale-clearance/clearance.html in a new Chrome tab. Do not change the selected store, and do not open sportchek.ca in a second tab while the scan runs (the store choice is shared between tabs). Scroll to the top before using the store picker: the page restores its scroll position.
+2. Run `refresh/sc_hook.js`, then click "Goto Next Page" (page 2) and wait ~5 s. Confirm `!!window.__cap`.
+3. Run `refresh/sc_scan.js`, then paste `refresh/keepalive.js` in the same tab and check `window.__keepState` is `open`. Phases: stores, catalogue (everything in clearance, about 4,470 products), screen (whole catalogue at 6 spread-out stores; a product becomes a candidate if it is 50% off or more at any of them), full (each candidate at every other Ontario store). Poll with `JSON.stringify({phase:__R.phase,done:__R.done,total:__R.total,stores:__R.stores&&__R.stores.length,cat:__R.codes.length,cand:__R.cand&&__R.cand.length,errs:__R.errs.length,fatal:__R.fatal,finished:__R.finished})`.
+4. When finished: `window.__download(window.__buildExport(), 'sport-chek-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name), then `indexedDB.deleteDatabase('scScan')`.
+5. Stage the file, run `python3 -I refresh/build_data.py <raw.json> data/sport-chek/deals.json` (the `ct` rules fit: same `/en/pdp/...html` paths and `product/...` image paths).
+6. Checks before pushing: stores >= 70, items >= 50, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items.
+7. Commit only `data/sport-chek/deals.json` and push to `main`.
+
+Finding a store's id: the store picker changes `?store=<id>` in the address bar (the id is not in the page). Ids seen: Barrie - Park Place 5148, Toronto - Eaton Centre 401, Ottawa - Rideau Centre 5165, Ottawa - St. Laurent 330, London - White Oaks 291, Kingston - Cataraqui 322, Hamilton - Lime Ridge 299, Windsor - Devonshire 394, Sudbury - New Sudbury 353, Kitchener - Fairview Park 377. The scan itself reads every id from the store API.
+
 ## Amazon.ca
 
 Not a store scan: Amazon has one price for the whole country, so the file has one "store" (Amazon.ca) and the page has no store filters.
