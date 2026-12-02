@@ -76,11 +76,31 @@ paging), so stepping by 192 is right. bulk-product-data answers up to 200 items 
 1. Open https://www.rona.ca/en/promotions/clearance in a new tab. Do not open rona.ca in any other tab while the scan runs: the selected
    store is a cookie shared by every rona.ca tab (a test in another tab once put Welland's clearance under Rodney).
 2. Paste `refresh/rona_scan.js` (background job, `window.__RA`; about 75 minutes). Poll with
-   `JSON.stringify({phase:__RA.phase,done:__RA.done,total:__RA.total,pages:__RA.pages,errs:__RA.errs.length,incomplete:__RA.incomplete.length,aborted:__RA.aborted,finished:__RA.finished})`.
-3. When finished: `window.__raDownload(window.__raExport(), 'rona-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
+   `JSON.stringify({phase:__RA.phase,done:__RA.done,total:__RA.total,pages:__RA.pages,errs:__RA.errs.length,incomplete:__RA.incomplete.length,aborted:__RA.aborted,resumed:__RA.resumed,file:__RA.file,finished:__RA.finished})`.
+3. When finished, the scan has already saved its file to Downloads by itself: the name is `__RA.file`. (Only if that file is not in
+   Downloads: `window.__raDownload(window.__raExport(), __RA.file)`, from a new rona.ca tab if Chrome blocks a second download; see below.)
 4. Stage that file from Downloads, run `python3 -I refresh/build_data.py <raw.json> data/rona/deals.json ra`.
 5. Checks before pushing: stores >= 100, items >= 3000, dropped.bad_url == 0, with_image >= 90% of items.
 6. Commit only `data/rona/deals.json` and push to `main`.
+
+If the scan tab can't be reached (2026-12-02: Chrome dropped the extension's tab group 100 stores in, the scan's results were stuck in that
+tab and RONA was not refreshed). Since then the scan saves every finished store in the browser (IndexedDB `ronaScan`, readable from any
+rona.ca tab), writes a heartbeat after every page, and downloads its own file when it ends. So:
+1. Wait. The lost tab keeps scanning; when it finishes, its file lands in Downloads by itself. Its name is
+   `rona-ontario-outliers-<UTC date>-<time>.json` (time = when the scan ended); to learn the exact name, do step 2.
+2. Open https://www.rona.ca/en/promotions/clearance in a new tab (opening a page does not change the selected store), paste
+   `refresh/keepalive.js`, then `refresh/rona_scan.js` again, and poll as usual:
+   - `aborted` says "scan still running in another tab": the lost tab is still working. Nothing was changed; paste again in about 5 minutes.
+   - `resumed` is "final": the lost tab finished. `file` is the name of the file it downloaded; stage it (if it is missing, download it from
+     this tab with step 3). No request was made to rona.ca.
+   - `resumed` is "checkpoint": the lost tab stopped (no heartbeat for 3 minutes). The scan carries on from the next unfinished store in this
+     tab (`resumedStores` stores are kept from the checkpoint, nothing is read twice) and downloads the file when it ends.
+   This is not a second RONA scan: no store is read twice. A checkpoint older than 12 hours is ignored, so the next night starts fresh.
+   If the old tab wakes up after this tab took over, it sees that and stops without touching the store cookie.
+
+Tested offline on 2026-12-02 against a fake rona.ca (80 stores, no request to rona.ca): a tab lost after 25 stores and resumed in a new one,
+a takeover of a stalled tab, a second paste after the end and the 12-hour expiry all gave exactly the export of one uninterrupted run; a 403
+still stops the scan, saves and downloads the partial file, and a later paste does not retry it.
 
 How it works: every product at 50% off or more with stock at the store, from both places rona.ca lists discounted products (its
 Deals & Flyer section has only these two): the clearance list and the weekly deals (added 2026-11-23). Each of the 115 Ontario stores is
