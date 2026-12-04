@@ -3,6 +3,16 @@
 Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's + Sport Chek + Best Buy)" (6:34 am ET) in the owner's Chrome.
 Every request is one the retailer's own site makes: one at a time per site with a 350 ms pause (Mark's: up to 6 at a time with a 150 ms pause, see its section).
 
+## Threshold: 45% (owner, 2026-12-04: "include all deals 45% off or higher")
+
+The cut-off used to be 50% and is now 45% everywhere the scripts check it themselves: the local price checks in `hh_scan.js`, `rona_scan.js`,
+`marks_scan.js`, `sc_scan.js`, `hd_scan.js`, `amazon_wide_scan.js`, `amazon_scan.js` (its own `minDiscount` filter stays 50, an untested value would risk a failed request; `amazon_wide_scan.js` reads items anywhere at 45%), `brick_scan.js`, `leons_scan.js`,
+`scan.js` and `bb_scan.js`, and the builders (`build_data.py`, `bp_build.py`, `brick_build.py`, `leons_build.py`). The pages default to "45% or more"
+(the Discount menu still offers 50 to 90). Two sites filter on their own side first, so they still return only 50%+ items until their filters are
+widened: Canadian Tire (`q1=50% and up` in `scan.js`) and Best Buy (the "50% Off or More" facet in `bb_scan.js`). Check each site's other
+discount ranges from a live tab, pick the one that includes 45-49%, then update the page copy for those two retailers to 45%.
+Dated numbers in the sections below are from earlier scans at 50%.
+
 ## Run all four at the same time
 
 (If your instructions run the retailers one after another instead, follow each retailer's own section below in turn: the Canadian Tire

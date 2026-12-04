@@ -6,7 +6,7 @@ thebrick.com prices by "zone", not by store: every product carries one price per
 (refresh/brick_stores.json lists the 58 Ontario stores and their zone). So each store gets the price and discount of its own zone.
 Same row layout as the other multi-store files:
   [code, title, url, brand, sku, [category index], 0, [[store index, sale, None, regular, None], ...], image path, first seen, note]
-A store is listed only when its zone's price is 50% off or more of the compare-at price and the option is available to order.
+A store is listed only when its zone's price is 45% off or more of the compare-at price and the option is available to order.
 Checks are printed; exit status 1 when one fails.
 """
 import datetime
@@ -52,7 +52,7 @@ for it in raw["items"]:
         price, comp, avail = v[0], v[1], v[2]
         if not (isinstance(price, (int, float)) and isinstance(comp, (int, float)) and 0.05 <= price < comp < 100000):
             continue
-        if 1 - price / comp < 0.4995 or not avail:
+        if 1 - price / comp < 0.4495 or not avail:
             continue
         sku = sku or str(v[3] or "")
         for si in zone_stores.get(zone, []):

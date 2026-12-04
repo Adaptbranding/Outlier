@@ -26,7 +26,7 @@
       const cur = z[zone]; if (!cur || a < cur[0]) z[zone] = [a, c > a ? c : 0, v.available ? 1 : 0, v.sku || ''];
     }
     for (const k in z) { const [a, c] = z[k]; if (c > a) best = Math.max(best, 1 - a / c); }
-    if (best < 0.4995) return; // only 50%+ off at some store's price zone
+    if (best < 0.4495) return; // only 45%+ off at some store's price zone
     const cs = (p.tags || []).filter((t) => t.indexOf('clearance-store:') === 0).map((t) => t.slice(16));
     K.items[p.id] = { id: p.id, handle: p.handle, title: p.title, vendor: p.vendor || '', type: p.product_type || '', cat, img: img(p), z, clear: p.tags.indexOf('clearance') >= 0, cs };
   }

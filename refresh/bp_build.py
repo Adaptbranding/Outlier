@@ -6,7 +6,7 @@ Same row layout as the Amazon.ca file (store 0 is the online price), plus one ex
   [code, title, url, brand, sku, [category index], 0, [[0, sale, None, regular, None]], image path, first seen, note, in-store]
 in-store = the store numbers (1 to 4, the order of "stores") whose "Available in Store" list has the product. The price is the
 same online price everywhere. Store lists come from the scan's per-store pass (raw["inStore"], keyed by basspro.ca store code).
-Keeps products whose sale price is 50% off or more of the regular price. A product with several options at different prices
+Keeps products whose sale price is 45% off or more of the regular price. A product with several options at different prices
 is kept at the option with the biggest discount (note "options"). Checks are printed; exit status 1 when one fails.
 """
 import datetime
@@ -56,7 +56,7 @@ for it in raw["items"]:
     if not (isinstance(sale, (int, float)) and isinstance(orig, (int, float)) and sale >= 0.05 and orig > sale):
         bad["price"] += 1
         continue
-    if 1 - sale / orig < 0.4995:
+    if 1 - sale / orig < 0.4495:
         continue
     seen.add(slug)
     cat = it.get("cat") or "Other"

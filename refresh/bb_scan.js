@@ -39,7 +39,7 @@
       R.storeTypes = [...new Set(Object.values(m).map((s) => s.type))];
       R.stores = Object.values(m).sort((a, b) => String(a.name).localeCompare(String(b.name))).map((s) => ({ id: Number(s.locationId), name: s.name || s.city, addr: [s.address1, s.city, s.region, s.postalCode].filter(Boolean).join(', '), lat: s.lat, lng: s.lng }));
 
-      // 2. The list: 50% off or more, sold by Best Buy
+      // 2. The list: the site's "50% Off or More" filter (local check is 45%), sold by Best Buy
       R.phase = 'list';
       const first = await getJ(searchUrl(BASE_PATH, 1));
       if (!first) throw new Error('no list');
@@ -87,7 +87,7 @@
     const items = []; let allStores = 0, noStock = 0, noPrice = 0;
     for (const sku in R.items) {
       const p = R.items[sku];
-      if (!(p.reg > 0 && p.sale > 0 && p.sale <= p.reg * 0.5 + 0.005)) { noPrice++; continue; }
+      if (!(p.reg > 0 && p.sale > 0 && p.sale <= p.reg * 0.55 + 0.005)) { noPrice++; continue; }
       const st = (R.stock[sku] || []).filter((x) => x[0] in sIdx);
       if (!st.length) { noStock++; continue; }
       if (st.length >= ON.length) { allStores++; continue; }

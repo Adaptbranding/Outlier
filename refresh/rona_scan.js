@@ -1,4 +1,4 @@
-// RONA Ontario scan: every product at 50% off or more, per store. Run in a rona.ca tab (e.g. https://www.rona.ca/en/promotions/clearance).
+// RONA Ontario scan: every product at 45% off or more, per store. Run in a rona.ca tab (e.g. https://www.rona.ca/en/promotions/clearance).
 // Starts a background job: window.__RA. Uses only the site's own pages, one request at a time with a 350 ms pause:
 //   GET /webapp/wcs/stores/servlet/RonaStoreSelectionSummary   (store list, embedded as a JS array)
 //   GET /en/promotions/clearance, /en/promotions/weekly-deals   (the departments of both lists, read once at a big-box store)
@@ -247,7 +247,7 @@ window.__raDB = (() => {
           const sku = t.dataset.sku; const price = parseFloat(t.dataset.price); const reg = parseFloat(t.dataset.priceRegular);
           if (!sku || !(price >= 0) || !(reg > 0)) continue;
           R.pairsSeen++;
-          if (price > reg * 0.5 + 0.005) continue;
+          if (price > reg * 0.55 + 0.005) continue;
           const sm = /(\d+)\s*in\s*Store/i.exec((t.querySelector('.plp-stock-message') || { textContent: '' }).textContent);
           const qty = sm ? +sm[1] : 0;
           if (qty <= 0) continue;

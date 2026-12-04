@@ -50,7 +50,7 @@
   <footer>
     <details>
       <summary>About saved products</summary>
-      <p>Saved products live in this browser's local storage on this device, so clearing your browser's site data or using a private window removes them. Sign in with your email to also keep the list in your account: it then follows you to any phone or computer, and only you can read it. Each saved product keeps the photo, link and price from the moment you saved it. The "now" price comes from the latest daily scan of that store; if a product is missing from the scan it is no longer 50% off or more, or it sold out, so open the store to check. Store prices and stock can differ from what was scanned.</p>
+      <p>Saved products live in this browser's local storage on this device, so clearing your browser's site data or using a private window removes them. Sign in with your email to also keep the list in your account: it then follows you to any phone or computer, and only you can read it. Each saved product keeps the photo, link and price from the moment you saved it. The "now" price comes from the latest daily scan of that store; if a product is missing from the scan it is no longer 45% off or more, or it sold out, so open the store to check. Store prices and stock can differ from what was scanned.</p>
     </details>
   </footer>
 </main>
@@ -111,13 +111,13 @@
         : diff > 0 ? `<p class="chg up"><b>Up ${fmt(diff)}</b> since you saved it at ${fmt(x.p)}</p>`
         : `<p class="chg">Same price as when you saved it (${fmt(x.p)})</p>`;
     } else if (st.kind === 'gone') {
-      chg = `<p class="chg gone">Not in the latest scan, so it may no longer be 50% off or may have sold out. Saved at ${fmt(x.p)}. Check the store.</p>`;
+      chg = `<p class="chg gone">Not in the latest scan, so it may no longer be 45% off or may have sold out. Saved at ${fmt(x.p)}. Check the store.</p>`;
     } else if (st.kind === 'unknown') {
       chg = `<p class="chg gone">Could not check the current price. Saved at ${fmt(x.p)}.</p>`;
     } else {
       chg = `<p class="chg">Checking the latest price…</p>`;
     }
-    const badge = pct >= 50 && st.kind !== 'gone' ? `<span class="pct">${pct}% off</span>` : '';
+    const badge = pct >= 45 && st.kind !== 'gone' ? `<span class="pct">${pct}% off</span>` : '';
     const media = x.i
       ? `<a class="media" href="${esc(x.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(x.i)}" alt="" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer">${badge}</a>`
       : `<a class="media none" href="${esc(x.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${badge}</a>`;

@@ -1,5 +1,5 @@
 """Remove from data/home-depot/clearance.json the items already in data/home-depot/deals.json (a clearance-tagged item that also shows a
-regular price at 50% off or more is listed once, as a sale). Run after both files are built: python3 -I refresh/hd_dedupe.py"""
+regular price at 45% off or more is listed once, as a sale). Run after both files are built: python3 -I refresh/hd_dedupe.py"""
 import json
 d = "data/home-depot/"
 s = json.load(open(d + "deals.json", encoding="utf-8"))

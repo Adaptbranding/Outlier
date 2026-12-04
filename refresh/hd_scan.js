@@ -1,6 +1,6 @@
 // Home Depot Canada scan. Run on any homedepot.ca page (no sign-in), after pasting refresh/keepalive.js in the same tab.
 // Start: paste this file, then poll window.__hd.state until "done". The raw JSON is then in window.__raw (download it, see README).
-// Steps: (1) page every sale filter at one base store and keep items 50% or more off; (2) check price + stock for those items at all
+// Steps: (1) page every sale filter at one base store and keep items 45% or more off; (2) check price + stock for those items at all
 // stores (products-localized-basic, 34 ids per call); (3) read links, photos and categories; (4) assemble the raw export.
 // Pace is about 2 requests a second. Stops on any non-200 answer.
 (async () => {
@@ -17,7 +17,7 @@
         if (page === 1) pages = Math.min(Math.ceil(((d.searchReport && d.searchReport.totalProducts) || 0) / 40), 100);
         for (const p of (d.products || [])) {
           const pr = p.pricing || {}, dp = pr.displayPrice && pr.displayPrice.value, wp = pr.wasprice && pr.wasprice.value;
-          if (dp && wp && dp <= wp * 0.5 + 0.005) H.items[p.code] = [p.code, p.name, p.brand];
+          if (dp && wp && dp <= wp * 0.55 + 0.005) H.items[p.code] = [p.code, p.name, p.brand];
         }
         page++; await sleep(500);
       }
@@ -50,14 +50,14 @@
         page++; await sleep(500);
       }
     }
-    // 4. assemble (build_data.py "hd" mode drops items that are out of stock everywhere or not 50% off)
+    // 4. assemble (build_data.py "hd" mode drops items that are out of stock everywhere or not 45% off)
     const idx = {}; sl.forEach((s, i) => idx[s.name] = i);
     const stores = sl.map(s => [parseInt(s.name, 10), s.displayName || ('Home Depot ' + s.address.town), s.address.formattedAddress || '', s.geoPoint && s.geoPoint.latitude, s.geoPoint && s.geoPoint.longitude]);
     const out = [];
     for (const c of codes) {
       const it = H.items[c], mm = H.meta[c]; if (!mm) continue;
       const deals = [];
-      for (const sid in H.res) { const v = H.res[sid][c]; if (!v) continue; const [d, w, q] = v; if (d == null || !w || !(d <= w * 0.5 + 0.005) || !(q > 0)) continue; deals.push([idx[sid], d, null, w, q]); }
+      for (const sid in H.res) { const v = H.res[sid][c]; if (!v) continue; const [d, w, q] = v; if (d == null || !w || !(d <= w * 0.55 + 0.005) || !(q > 0)) continue; deals.push([idx[sid], d, null, w, q]); }
       if (!deals.length) continue;
       out.push([c, it[1], mm[0], it[2] || '', mm[2] || '', [...new Set((H.cat[c] || []).map(x => slugs.indexOf(x)).filter(x => x >= 0))], 0, deals, mm[1]]);
     }

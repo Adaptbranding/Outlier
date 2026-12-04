@@ -1,4 +1,4 @@
-// Amazon.ca wide scan: items anywhere on Amazon.ca (not only its deals list) that are 50% off or more of their list price ($1 or more, so any item),
+// Amazon.ca wide scan: items anywhere on Amazon.ca (not only its deals list) that are 45% off or more of their list price ($1 or more, so any item),
 // counting coupons, for name brands in furniture, outdoor & recreation, camping, hunting and farm equipment.
 // Run in a signed-OUT amazon.ca tab (any amazon.ca page), after pasting refresh/keepalive.js in the same tab. Starts a background job: window.__AW.
 // Amazon search has no "% off" filter, so this reads ordinary search result pages (the same pages a shopper's search opens), one at a time
@@ -54,7 +54,7 @@
   // The final list is also saved as '__awck_<keys>_final'.
   const TAG = '__awck_' + (window.__KEYS || []).join('-');
   let ck = null; try { ck = JSON.parse(localStorage.getItem(TAG)); } catch (e) {}
-  const found = {};  // asin -> { c: card, cats: Set } (only cards that are 50% off or more of the list price)
+  const found = {};  // asin -> { c: card, cats: Set } (only cards that are 45% off or more of the list price)
   let skip = 0;
   if (ck) { skip = ck.n; for (const a in ck.f) found[a] = { c: ck.f[a].c, cats: new Set(ck.f[a].cats) }; }
   const sleep = ms => new Promise(res => setTimeout(res, ms));
@@ -106,20 +106,20 @@
         const cards = parse(await r.text());
         if (cards === null) { R.aborted = 'captcha'; break; }
         bad = 0; R.done++;
-        for (const c of cards) { if (!(c.eff > 0 && c.eff <= c.was * 0.5 + 0.005)) continue; const f = found[c.asin] || (found[c.asin] = { c, cats: new Set() }); f.cats.add(ci); }
+        for (const c of cards) { if (!(c.eff > 0 && c.eff <= c.was * 0.55 + 0.005)) continue; const f = found[c.asin] || (found[c.asin] = { c, cats: new Set() }); f.cats.add(ci); }
         R.cards = Object.keys(found).length;
         try { const f2 = {}; for (const a in found) f2[a] = { c: found[a].c, cats: [...found[a].cats] }; localStorage.setItem(TAG, JSON.stringify({ n: qi - 1, f: f2 })); } catch (e) {}
         await sleep(PAUSE);
       }
       if (R.aborted) break;
     }
-    // Export: 50% off or more of the list price (coupon counted).
+    // Export: 45% off or more of the list price (coupon counted).
     const items = [];
     const lower = s => s.toLowerCase();
     const norm = s => ' ' + lower(s).replace(/[^a-z0-9+&' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
     for (const asin in found) {
       const { c, cats } = found[asin];
-      if (!(c.eff > 0 && c.eff <= c.was * 0.5 + 0.005)) continue;
+      if (!(c.eff > 0 && c.eff <= c.was * 0.55 + 0.005)) continue;
       const m = /^\/[A-Za-z0-9%_.\-]{1,200}\/dp\/[A-Z0-9]{10}/.exec(c.href || '');
       const path = m ? m[0] : '/dp/' + asin;
       const tl = norm(c.t);

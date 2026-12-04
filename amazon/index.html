@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amazon.ca deals at 50% off or more, any list price | Outlier</title>
-<meta name="description" content="Items on Amazon.ca at 50% off or more (coupons counted), whatever the list price: furniture, outdoor, camping, hunting, farm equipment, large appliances, kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy, electronics and tools.">
+<title>Amazon.ca deals at 45% off or more, any list price | Outlier</title>
+<meta name="description" content="Items on Amazon.ca at 45% off or more (coupons counted), whatever the list price: furniture, outdoor, camping, hunting, farm equipment, large appliances, kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy, electronics and tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
 <header class="wrap hero">
   <h1>Amazon.ca outliers</h1>
-  <p>Items on Amazon.ca at 50% off or more, coupons counted, whatever the list price, with name brands one click away: furniture, outdoor and recreation, camping, hunting, farm equipment, large appliances, kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy, electronics and tools.</p>
+  <p>Items on Amazon.ca at 45% off or more, coupons counted, whatever the list price, with name brands one click away: furniture, outdoor and recreation, camping, hunting, farm equipment, large appliances, kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy, electronics and tools.</p>
   <div class="stats" id="stats" aria-live="polite">Loading deals…</div>
 </header>
 
@@ -38,7 +38,8 @@
       <div class="sel labeled cat"><span class="tag">Category</span><select id="cat" aria-label="Category"></select></div>
       <div class="pfmount" id="pricef"></div>
       <div class="sel labeled"><span class="tag">Discount</span><select id="minpct" aria-label="Minimum discount">
-        <option value="50" selected>50% or more</option>
+        <option value="45" selected>45% or more</option>
+        <option value="50">50% or more</option>
         <option value="60">60% or more</option>
         <option value="70">70% or more</option>
         <option value="80">80% or more</option>
@@ -83,11 +84,11 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n == null ? '' : '$' + n.toFixed(2);
-  const offLabel = (d) => Math.max(50, Math.floor(d.raw * 100 + 0.05)) + '%';
+  const offLabel = (d) => Math.max(45, Math.floor(d.raw * 100 + 0.05)) + '%';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PAGE = 48;
   let D = null, ITEMS = [], shown = PAGE;
-  const state = { q: '', cat: -1, minpct: 50, sort: 'save', when: 0, brands: 0 };
+  const state = { q: '', cat: -1, minpct: 45, sort: 'save', when: 0, brands: 0 };
 
   try { const saved = JSON.parse(localStorage.getItem('amOutlierFilters1') || 'null'); if (saved) Object.assign(state, saved, { q: '' }); } catch (e) {}
   if (/[?&]new=1(&|$)/.test(location.search)) state.when = 1;
@@ -196,7 +197,7 @@
     const day = when.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
     const fresh = ITEMS.some(i => i.first) ? `<span><b>${ITEMS.filter(isNew).length.toLocaleString()}</b> new in latest update</span>` : '';
     $('stats').innerHTML = `<span><b>${ITEMS.length.toLocaleString()}</b> deals</span>${fresh}<span><b>${ITEMS.filter(i => i.brand).length.toLocaleString()}</b> from name brands</span><span>Any list price</span><span>Updated <b>${esc(day)}</b></span>`;
-    $('foot').innerHTML = `Prices and photos come from Amazon.ca, scanned ${esc(when.toLocaleString('en-CA'))}, while signed out and with no delivery address set. Amazon has one price for the whole country, so there are no store filters here. Amazon has no "% off" filter, so each scan reads Amazon's deals list plus Amazon search results for a fixed set of furniture, outdoor, camping, hunting, farm, large appliance, kitchen appliance, sink, cabinet, outdoor power equipment, snow removal, clothing, shoe and boot, automotive, home, garden, pet, health and beauty, food, candy, electronics and tool searches. It shows items of any list price whose price is 50% off or more of it, with any coupon counted; items whose title starts with a recognised brand are labelled with it and can be isolated with the Brands filter. Items from lesser-known sellers are included too, and their list prices are the least reliable, so check the real price before you buy. It is a sample of Amazon, not every product. The crossed-out price is the list price Amazon shows, which is not always what the item recently sold for. A coupon only applies once you clip it on the product page. Amazon deals can sell out or end within hours, and the price and any coupon can differ at checkout, so check before you buy. This page does not use affiliate links. Product photos load from Amazon's image servers and belong to Amazon and its sellers. This is an independent tool and is not affiliated with Amazon.`;
+    $('foot').innerHTML = `Prices and photos come from Amazon.ca, scanned ${esc(when.toLocaleString('en-CA'))}, while signed out and with no delivery address set. Amazon has one price for the whole country, so there are no store filters here. Amazon has no "% off" filter, so each scan reads Amazon's deals list plus Amazon search results for a fixed set of furniture, outdoor, camping, hunting, farm, large appliance, kitchen appliance, sink, cabinet, outdoor power equipment, snow removal, clothing, shoe and boot, automotive, home, garden, pet, health and beauty, food, candy, electronics and tool searches. It shows items of any list price whose price is 45% off or more of it, with any coupon counted; items whose title starts with a recognised brand are labelled with it and can be isolated with the Brands filter. Items from lesser-known sellers are included too, and their list prices are the least reliable, so check the real price before you buy. It is a sample of Amazon, not every product. The crossed-out price is the list price Amazon shows, which is not always what the item recently sold for. A coupon only applies once you clip it on the product page. Amazon deals can sell out or end within hours, and the price and any coupon can differ at checkout, so check before you buy. This page does not use affiliate links. Product photos load from Amazon's image servers and belong to Amazon and its sellers. This is an independent tool and is not affiliated with Amazon.`;
   }
 
   function initPrice() {
@@ -215,7 +216,7 @@
     $('cat').addEventListener('change', e => set('cat', +e.target.value));
     $('more').addEventListener('click', () => { shown += PAGE; render(false); });
     $('list').addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG') { const box = t.parentNode; if (box) box.classList.add('none'); t.remove(); } }, true);
-    if (![50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 50;
+    if (![45, 50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 45;
     if (!['save', 'pct', 'low'].includes(state.sort)) state.sort = 'save';
     if (![0, 1, 3, 7].includes(state.when)) state.when = 0;
     if (![0, 1].includes(state.brands)) state.brands = 0;

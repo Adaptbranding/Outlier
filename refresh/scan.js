@@ -1,4 +1,4 @@
-// Canadian Tire Ontario 50%+ scan. Run in a canadiantire.ca tab after refresh/hook.js has captured the page's own search headers (runbook step 2).
+// Canadian Tire Ontario 50%+ scan (site filter "50% and up"; the local check below is 45%). Run in a canadiantire.ca tab after refresh/hook.js has captured the page's own search headers (runbook step 2).
 // Starts a background job: window.__R. One request at a time with a 350 ms pause, using only the site's own APIs:
 //   GET /api/v1/store/v2/stores    (store list)
 //   GET /api/v1/search/v2/search   (the 50%-and-up clearance search with the store set, 120 per page; plus category facets for new products)
@@ -39,7 +39,7 @@ window.__ctStores = async function (lat, lng) {
   if (!r.ok) return { status: r.status };
   return await r.json();
 };
-window.__isDeep = (cur, orig) => cur != null && orig > 0 && cur <= orig * 0.5 + 0.005;
+window.__isDeep = (cur, orig) => cur != null && orig > 0 && cur <= orig * 0.55 + 0.005;
 window.__buildExport4 = function () {
   const R = window.__R; const ON = R.stores; const sIdx = {}; ON.forEach((s, i) => sIdx[s.id] = i);
   const catList = []; const catI = {};

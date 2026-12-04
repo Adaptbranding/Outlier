@@ -131,7 +131,7 @@ window.__hhDownload = function (obj, name) {
         const code = String(it.productCode); const p = it.price || {};
         if (!meta[code]) { const c = it.content || {}; meta[code] = { title: c.productName || '', slug: c.seoFriendlyUrl || '', brand: c.brandName || '', cat: c.category || '' }; }
         if (typeof p.salePrice !== 'number' || typeof p.price !== 'number' || p.price <= 0) continue;
-        if (p.salePrice > p.price * 0.5 + 0.005) continue;
+        if (p.salePrice > p.price * 0.55 + 0.005) continue;
         if (it.buyability && it.buyability.buyable === false) continue;
         let sq = 0, wq = 0;
         for (const iv of (it.inventory || [])) { if (String(iv.productCode) !== code) continue; if (String(iv.locationCode) === String(s.code)) sq += iv.stockAvailable || 0; else if (String(iv.locationCode) === String(wh)) wq += iv.stockAvailable || 0; }

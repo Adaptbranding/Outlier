@@ -5,7 +5,7 @@
 // How it works (clearance prices are the same at every store; the per-store product lookup shows which stores have the item in stock):
 //   1. Ontario store list from the store API (geo points across the province).
 //   2. Catalogue: every product in sale-clearance (about 5,300), with category.
-//   3. Screen: the full catalogue is looked up at 6 spread-out stores. A product is a candidate if it is 50% off or more at any of them.
+//   3. Screen: the full catalogue is looked up at 6 spread-out stores. A product is a candidate if it is 45% off or more at any of them.
 //   4. Full: every candidate is looked up at every other Ontario store (250 products per request, 6 requests at once).
 // Export with:  window.__download(window.__buildExport(), 'sport-chek-ontario-outliers-<date>-<time>.json')  (unique file name)
 (function () {
@@ -26,7 +26,7 @@
   const R = window.__R = { incomplete: new Set(), phase: 'stores', started: Date.now(), stores: null, codes: [], meta: {}, cat: {}, catList: [], screen: [], cand: null, perStore: {}, done: 0, total: 0, req: 0, errs: [], finished: false };
   const num = (p) => (p ? (p.value != null ? p.value : p.minPrice) : null);
   const numMax = (p) => (p ? (p.value != null ? p.value : (p.maxPrice != null ? p.maxPrice : p.minPrice)) : null);
-  window.__isDeep = (cur, orig) => cur != null && cur >= 0.05 && orig > 0 && cur <= orig * 0.5 + 0.005; // sportchek.ca shows $0.01 placeholder prices: not deals
+  window.__isDeep = (cur, orig) => cur != null && cur >= 0.05 && orig > 0 && cur <= orig * 0.55 + 0.005; // sportchek.ca shows $0.01 placeholder prices: not deals
 
   async function getJ(url, opts) {
     for (let a = 0; a < 4; a++) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Depot outlier deals in Canada | Outlier</title>
-<meta name="description" content="Home Depot Canada products 50% off or more at only some stores, with price, stock and photos.">
+<meta name="description" content="Home Depot Canada products 45% off or more at only some stores, with price, stock and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
 <header class="wrap hero">
   <h1>Home Depot outliers</h1>
-  <p>Products at 50% off or more that are in stock at some Home Depot stores across Canada, but not at all of them.</p>
+  <p>Products at 45% off or more that are in stock at some Home Depot stores across Canada, but not at all of them.</p>
   <div class="stats" id="stats" aria-live="polite">Loading deals…</div>
 </header>
 
@@ -56,13 +56,14 @@
       </select></div>
       <div class="pfmount" id="pricef"></div>
       <div class="sel labeled"><span class="tag">Discount</span><select id="minpct" aria-label="Minimum discount">
-        <option value="50" selected>50% or more</option>
+        <option value="45" selected>45% or more</option>
+        <option value="50">50% or more</option>
         <option value="60">60% or more</option>
         <option value="70">70% or more</option>
         <option value="80">80% or more</option>
         <option value="90">90% or more</option>
       </select></div>
-      <div class="sel labeled"><span class="tag">Type</span><select id="kind" aria-label="Type of deal"><option value="">Sales and clearance</option><option value="sale">50% off sales</option><option value="clr">Clearance only</option></select></div>
+      <div class="sel labeled"><span class="tag">Type</span><select id="kind" aria-label="Type of deal"><option value="">Sales and clearance</option><option value="sale">45% off sales</option><option value="clr">Clearance only</option></select></div>
       <div class="sel labeled"><span class="tag">Show</span><select id="when" aria-label="Show only new deals">
         <option value="0" selected>All deals</option>
         <option value="1">New in latest update</option>
@@ -110,12 +111,12 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n == null ? '' : '$' + n.toFixed(2);
-  const offLabel = (d) => d.clr ? 'Clearance' : Math.max(50, Math.floor(d.raw * 100 + 0.05)) + '% off';
+  const offLabel = (d) => d.clr ? 'Clearance' : Math.max(45, Math.floor(d.raw * 100 + 0.05)) + '% off';
   const stockTxt = (d) => d.q > 0 ? d.q + ' in store' : 'stock not checked';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PAGE = 48;
   let D = null, ITEMS = [], STORES = [], shown = PAGE, current = [], DIST = null;
-  const state = { q: '', cat: -1, store: -1, radius: 50, maxn: 0, minpct: 50, sort: 'save', when: 0, prov: '', kind: '' };
+  const state = { q: '', cat: -1, store: -1, radius: 50, maxn: 0, minpct: 45, sort: 'save', when: 0, prov: '', kind: '' };
 
   try { const saved = JSON.parse(localStorage.getItem('hdOutlierFilters1') || 'null'); if (saved) Object.assign(state, saved, { q: '' }); } catch (e) {}
   if (/[?&]new=1(&|$)/.test(location.search)) state.when = 1;
@@ -189,8 +190,8 @@
       if (state.maxn && it.n > state.maxn) continue;
       if (since && !(it.first && it.first >= since)) continue;
       if (terms.length && !terms.every(t => it.hay.includes(t))) continue;
-      // A clearance price with no regular price shown on homedepot.ca has an unknown discount: it counts only at the 50% minimum.
-      let vis = it.deals.filter(d => (d.clr ? state.minpct <= 50 : d.raw * 100 >= state.minpct - 0.05) && (!state.prov || PROV[d.s] === state.prov));
+      // A clearance price with no regular price shown on homedepot.ca has an unknown discount: it counts only at the 45% minimum.
+      let vis = it.deals.filter(d => (d.clr ? state.minpct <= 45 : d.raw * 100 >= state.minpct - 0.05) && (!state.prov || PROV[d.s] === state.prov));
       if (state.kind === 'sale') vis = vis.filter(d => !d.clr);
       if (state.kind === 'clr') vis = vis.filter(d => d.clr);
       vis = vis.filter(d => PriceFilter.test(d.sale));
@@ -291,8 +292,8 @@
     const when = new Date(D.generated);
     const day = when.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
     const fresh = ITEMS.some(i => i.first) ? `<span><b>${ITEMS.filter(isNew).length.toLocaleString()}</b> new in latest update</span>` : '';
-    $('stats').innerHTML = `<span><b>${ITEMS.filter(i => i.deals.some(d => !d.clr)).length.toLocaleString()}</b> deals at 50% off or more</span><span><b>${ITEMS.filter(i => i.deals.some(d => d.clr)).length.toLocaleString()}</b> clearance, discount unknown</span>${fresh}<span><b>${one.toLocaleString()}</b> at only one store</span><span><b>${D.storeCount}</b> stores checked across Canada</span><span>Updated <b>${esc(day)}</b></span>`;
-    $('foot').innerHTML = `Prices, stock and photos come from homedepot.ca for ${D.storeCount} stores in every province, scanned ${esc(when.toLocaleString('en-CA'))}. Home Depot prices are mostly the same at every store, so what differs between stores is which ones have the item in stock; a deal counts only if the item is in stock at the store, and an item 50% off or more at every scanned store is left out. The scan looks at items on sale (Savings) at 50% or more off the regular price; clearance items get a percentage only where that store shows a regular price next to the clearance price; most clearance items show none, so they are marked Clearance with no percentage (their discount is unknown, and they are hidden when the minimum discount is above 50%). Clearance is final sale in most cases and stock is often very low. Open the product page, then pick the store shown here as your store to see the same price and stock. Product photos load from Home Depot's image servers and belong to Home Depot and its brands. This is an independent tool and is not affiliated with The Home Depot.`;
+    $('stats').innerHTML = `<span><b>${ITEMS.filter(i => i.deals.some(d => !d.clr)).length.toLocaleString()}</b> deals at 45% off or more</span><span><b>${ITEMS.filter(i => i.deals.some(d => d.clr)).length.toLocaleString()}</b> clearance, discount unknown</span>${fresh}<span><b>${one.toLocaleString()}</b> at only one store</span><span><b>${D.storeCount}</b> stores checked across Canada</span><span>Updated <b>${esc(day)}</b></span>`;
+    $('foot').innerHTML = `Prices, stock and photos come from homedepot.ca for ${D.storeCount} stores in every province, scanned ${esc(when.toLocaleString('en-CA'))}. Home Depot prices are mostly the same at every store, so what differs between stores is which ones have the item in stock; a deal counts only if the item is in stock at the store, and an item 45% off or more at every scanned store is left out. The scan looks at items on sale (Savings) at 45% or more off the regular price; clearance items get a percentage only where that store shows a regular price next to the clearance price; most clearance items show none, so they are marked Clearance with no percentage (their discount is unknown, and they are hidden when the minimum discount is above 50%). Clearance is final sale in most cases and stock is often very low. Open the product page, then pick the store shown here as your store to see the same price and stock. Product photos load from Home Depot's image servers and belong to Home Depot and its brands. This is an independent tool and is not affiliated with The Home Depot.`;
   }
 
   function initPrice() {
@@ -326,7 +327,7 @@
       });
     }
     if (!(state.store >= -1 && state.store < STORES.length)) state.store = -1;
-    if (![50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 50;
+    if (![45, 50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 45;
     if (![0, 1, 3, 7].includes(state.when)) state.when = 0;
     $('when').value = String(state.when);
     if (state.prov && !PROV.includes(state.prov)) state.prov = '';

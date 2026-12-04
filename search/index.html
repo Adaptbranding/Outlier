@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search every store | Outlier</title>
-<meta name="description" content="One search across Canadian Tire, Home Hardware, RONA, Mark's, Home Depot, Amazon.ca and Bass Pro Shops: products at 50% off or more, with the newest deals first.">
+<meta name="description" content="One search across Canadian Tire, Home Hardware, RONA, Mark's, Home Depot, Amazon.ca and Bass Pro Shops: products at 45% off or more, with the newest deals first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -62,7 +62,8 @@
       </select></div>
       <div class="pfmount" id="pricef"></div>
       <div class="sel labeled"><span class="tag">Discount</span><select id="minpct" aria-label="Minimum discount">
-        <option value="50" selected>50% or more</option>
+        <option value="45" selected>45% or more</option>
+        <option value="50">50% or more</option>
         <option value="60">60% or more</option>
         <option value="70">70% or more</option>
         <option value="80">80% or more</option>
@@ -111,7 +112,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n == null ? '' : '$' + n.toFixed(2);
-  const offLabel = (d) => Math.max(50, Math.floor(d.raw * 100 + 0.05)) + '%';
+  const offLabel = (d) => Math.max(45, Math.floor(d.raw * 100 + 0.05)) + '%';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PAGE = 48;
 
@@ -158,7 +159,7 @@
 
   let RET = [], current = [], shown = PAGE;
   const KMS = [10, 25, 50, 100, 200];
-  const state = { q: '', when: 0, maxn: 0, minpct: 50, sort: 'save', on: new Set(), loc: '', km: 50, online: true };
+  const state = { q: '', when: 0, maxn: 0, minpct: 45, sort: 'save', on: new Set(), loc: '', km: 50, online: true };
 
   const qs = new URLSearchParams(location.search);
   state.q = (qs.get('q') || '').slice(0, 120);
@@ -411,7 +412,7 @@
     $('stats').innerHTML = `<span><b>${total.toLocaleString()}</b> deals</span>${tracked ? `<span><b>${fresh.toLocaleString()}</b> new in latest update</span>` : ''}<span><b>${ok.length}</b> of ${RET.length} stores loaded</span>`;
     const fmtDay = (r) => { const d = new Date(r.D.generated); return isNaN(d) ? '' : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }); };
     $('foot').innerHTML = 'This page combines the daily scans of ' + ok.map(r => `<a href="../${esc(r.path)}">${esc(r.name)}</a> (updated ${esc(fmtDay(r))})`).join(', ') +
-      '. Each store page explains how its prices and stock are read. Store deals are Ontario items 50% off or more at some stores but not all; Amazon.ca deals are 50% off or more on items of any list price in electronics, tools, furniture, sports, outdoors, camping, hunting, large and kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, tools, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy. Bass Pro Shops deals are the 50%-off-or-more products in the Sale list on basspro.ca (online prices, not checked store by store). Stock changes quickly, so call the store before you drive. "New" means the deal was not in the previous daily update. Product photos load from each retailer\'s image servers and belong to that retailer and its brands. This is an independent tool and is not affiliated with any retailer.';
+      '. Each store page explains how its prices and stock are read. Store deals are Ontario items 45% off or more at some stores but not all; Amazon.ca deals are 45% off or more on items of any list price in electronics, tools, furniture, sports, outdoors, camping, hunting, large and kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, tools, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy. Bass Pro Shops deals are the 50%-off-or-more products in the Sale list on basspro.ca (online prices, not checked store by store). Stock changes quickly, so call the store before you drive. "New" means the deal was not in the previous daily update. Product photos load from each retailer\'s image servers and belong to that retailer and its brands. This is an independent tool and is not affiliated with any retailer.';
   }
 
   function openStores(i) {
