@@ -1,7 +1,7 @@
-// Canadian Tire Ontario 50%+ scan (site filter "50% and up"; the local check below is 45%). Run in a canadiantire.ca tab after refresh/hook.js has captured the page's own search headers (runbook step 2).
+// Canadian Tire Ontario 45%+ scan (the site's "40% and up" filter has no 45% step, so the local check below keeps 45% and up). Run in a canadiantire.ca tab after refresh/hook.js has captured the page's own search headers (runbook step 2).
 // Starts a background job: window.__R. One request at a time with a 350 ms pause, using only the site's own APIs:
 //   GET /api/v1/store/v2/stores    (store list)
-//   GET /api/v1/search/v2/search   (the 50%-and-up clearance search with the store set, 120 per page; plus category facets for new products)
+//   GET /api/v1/search/v2/search   (the 40%-and-up clearance search with the store set, 120 per page; plus category facets for new products)
 // Speed-ups (2026-11-19):
 //  - No separate PriceAvailability call. The search response (light=false) already carries the store's current/original price,
 //    in-store quantity and sellable flag; checked against PriceAvailability on 240 products at 2 stores: identical. That call was
@@ -21,7 +21,7 @@ window.__ctQ = async function (store, page, light, cat) {
   const h = Object.assign({}, window.__searchH); h['count'] = '120'; h['light'] = light ? 'true' : 'false';
   const u = new URL('/api/v1/search/v2/search', location.origin);
   u.searchParams.set('store', String(store)); u.searchParams.set('page', String(page));
-  u.searchParams.set('x1', 'save_story_range'); u.searchParams.set('q1', '50% and up');
+  u.searchParams.set('x1', 'save_story_range'); u.searchParams.set('q1', '40% and up');
   if (cat) { u.searchParams.set('x2', 'ast-id-level-1'); u.searchParams.set('q2', cat); }
   const r = await window.__cleanFetch(u.toString(), { headers: h, credentials: 'include' });
   await window.__wsleep(350);
@@ -112,7 +112,7 @@ window.__R = { phase: 'stores', started: Date.now(), stores: null, idx: 0, done:
       }
       return d;
     }
-    // One store: every page of its 50%-and-up search. Returns true when every page came back.
+    // One store: every page of its 40%-and-up search. Returns true when every page came back.
     async function scanStore(st) {
       const rows = []; const prods = {}; let page = 1, total = 1, complete = true;
       while (page <= total && !R.aborted) {

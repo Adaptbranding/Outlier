@@ -31,7 +31,7 @@ commit or push anything: the main session does that.
 
 ## Canadian Tire
 
-Open https://www.canadiantire.ca/en/promotions/clearance.html?x1=save_story_range&q1=50%25+and+up in your tab (never set a store). Paste
+Open https://www.canadiantire.ca/en/promotions/clearance.html?x1=save_story_range&q1=40%25+and+up in your tab (never set a store). Paste
 refresh/hook.js, find the "Goto Page 2" link and click it, wait about 5 s, and confirm `!!window.__cap2` is true. Paste refresh/scan.js,
 then refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the runbook's Canadian Tire one-liner (about 45 minutes).
 Export with the runbook's Canadian Tire step 4.

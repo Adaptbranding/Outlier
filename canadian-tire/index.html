@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Tire outlier deals in Ontario | Outlier</title>
-<meta name="description" content="Canadian Tire products 50% off or more at only some Ontario stores, with price, stock and photos.">
+<meta name="description" content="Canadian Tire products 45% off or more at only some Ontario stores, with price, stock and photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
 <header class="wrap hero">
   <h1>Canadian Tire outliers</h1>
-  <p>Ontario products at 50% off or more in some stores, but not in all of them.</p>
+  <p>Ontario products at 45% off or more in some stores, but not in all of them.</p>
   <div class="stats" id="stats" aria-live="polite">Loading deals…</div>
 </header>
 
@@ -55,7 +55,8 @@
       </select></div>
       <div class="pfmount" id="pricef"></div>
       <div class="sel labeled"><span class="tag">Discount</span><select id="minpct" aria-label="Minimum discount">
-        <option value="50" selected>50% or more</option>
+        <option value="45" selected>45% or more</option>
+        <option value="50">50% or more</option>
         <option value="60">60% or more</option>
         <option value="70">70% or more</option>
         <option value="80">80% or more</option>
@@ -108,12 +109,12 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n == null ? '' : '$' + n.toFixed(2);
-  const offLabel = (d) => Math.max(50, Math.floor(d.raw * 100 + 0.05)) + '%';
+  const offLabel = (d) => Math.max(45, Math.floor(d.raw * 100 + 0.05)) + '%';
   const stockTxt = (d) => d.q === undefined ? 'stock not checked' : d.q === null ? 'stock varies by option' : d.q + ' in stock';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PAGE = 48;
   let D = null, ITEMS = [], STORES = [], shown = PAGE, current = [], DIST = null;
-  const state = { q: '', cat: -1, store: -1, radius: 50, maxn: 0, minpct: 50, sort: 'save', when: 0 };
+  const state = { q: '', cat: -1, store: -1, radius: 50, maxn: 0, minpct: 45, sort: 'save', when: 0 };
 
   try { const saved = JSON.parse(localStorage.getItem('ctOutlierFilters2') || 'null'); if (saved) Object.assign(state, saved, { q: '' }); } catch (e) {}
   if (/[?&]new=1(&|$)/.test(location.search)) state.when = 1;
@@ -276,7 +277,7 @@
     const day = when.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
     const fresh = ITEMS.some(i => i.first) ? `<span><b>${ITEMS.filter(isNew).length.toLocaleString()}</b> new in latest update</span>` : '';
     $('stats').innerHTML = `<span><b>${ITEMS.length.toLocaleString()}</b> deals</span>${fresh}<span><b>${one.toLocaleString()}</b> at only one store</span><span><b>${D.storeCount}</b> Ontario stores checked</span><span>Updated <b>${esc(day)}</b></span>`;
-    $('foot').innerHTML = `Prices, stock and photos come from canadiantire.ca for all ${D.storeCount} Ontario stores, scanned ${esc(when.toLocaleString('en-CA'))}. Only deals a store reported as in stock and still on sale are shown, and anything 50% off or more at every Ontario store is left out. Stock changes quickly, so call the store before you drive. Opening a deal switches your selected store on canadiantire.ca to that store. Items with several sizes or colours may be discounted for one option only: choose the option on the product page to see its price. Product photos load from Canadian Tire's image servers and belong to Canadian Tire and its brands. This is an independent tool and is not affiliated with Canadian Tire.`;
+    $('foot').innerHTML = `Prices, stock and photos come from canadiantire.ca for all ${D.storeCount} Ontario stores, scanned ${esc(when.toLocaleString('en-CA'))}. Only deals a store reported as in stock and still on sale are shown, and anything 45% off or more at every Ontario store is left out. Stock changes quickly, so call the store before you drive. Opening a deal switches your selected store on canadiantire.ca to that store. Items with several sizes or colours may be discounted for one option only: choose the option on the product page to see its price. Product photos load from Canadian Tire's image servers and belong to Canadian Tire and its brands. This is an independent tool and is not affiliated with Canadian Tire.`;
   }
 
   function initPrice() {
@@ -308,7 +309,7 @@
       });
     }
     if (!(state.store >= -1 && state.store < STORES.length)) state.store = -1;
-    if (![50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 50;
+    if (![45, 50, 60, 70, 80, 90].includes(state.minpct)) state.minpct = 45;
     if (![0, 1, 3, 7].includes(state.when)) state.when = 0;
     $('when').value = String(state.when);
     $('store').value = String(state.store); $('radius').value = String(state.radius); $('maxn').value = String(state.maxn); $('minpct').value = String(state.minpct); $('sort').value = state.sort;

@@ -8,9 +8,8 @@ Every request is one the retailer's own site makes: one at a time per site with 
 The cut-off used to be 50% and is now 45% everywhere the scripts check it themselves: the local price checks in `hh_scan.js`, `rona_scan.js`,
 `marks_scan.js`, `sc_scan.js`, `hd_scan.js`, `amazon_wide_scan.js`, `amazon_scan.js` (its own `minDiscount` filter stays 50, an untested value would risk a failed request; `amazon_wide_scan.js` reads items anywhere at 45%), `brick_scan.js`, `leons_scan.js`,
 `scan.js` and `bb_scan.js`, and the builders (`build_data.py`, `bp_build.py`, `brick_build.py`, `leons_build.py`). The pages default to "45% or more"
-(the Discount menu still offers 50 to 90). Two sites filter on their own side first, so they still return only 50%+ items until their filters are
-widened: Canadian Tire (`q1=50% and up` in `scan.js`) and Best Buy (the "50% Off or More" facet in `bb_scan.js`). Check each site's other
-discount ranges from a live tab, pick the one that includes 45-49%, then update the page copy for those two retailers to 45%.
+(the Discount menu still offers 50 to 90). Two sites filter on their own side first and have no 45% step, so they use their 40% filter and the script keeps 45% and up:
+Canadian Tire (`q1=40% and up` in `scan.js`, about 55% more pages than at 50%, so allow about 60 minutes) and Best Buy (the "40% Off or More" facet in `bb_scan.js`).
 Dated numbers in the sections below are from earlier scans at 50%.
 
 ## Run all four at the same time
@@ -47,7 +46,7 @@ main session stages it. A retailer whose agent reports a block (403/429/503/chal
 
 ## Canadian Tire
 
-1. Open https://www.canadiantire.ca/en/promotions/clearance.html?x1=save_story_range&q1=50%25+and+up in a new tab (never set a store).
+1. Open https://www.canadiantire.ca/en/promotions/clearance.html?x1=save_story_range&q1=40%25+and+up in a new tab (never set a store).
 2. Run `refresh/hook.js` in the tab, click "Goto Page 2", wait ~5 s, confirm `!!window.__cap2` (the search headers; scan.js no longer needs the PriceAvailability ones).
 3. Run `refresh/scan.js` (background job, about 40 minutes). Poll with
    `JSON.stringify({phase:__R.phase,done:__R.done,stores:__R.stores&&__R.stores.length,req:__R.req,errs:__R.errs.length,incomplete:__R.incomplete.length,aborted:__R.aborted||null,finished:__R.finished})`.

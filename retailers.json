@@ -5,7 +5,7 @@
       "name": "Canadian Tire",
       "path": "canadian-tire/",
       "logo": null,
-      "tagline": "Ontario stores \u00b7 50% off or more",
+      "tagline": "Ontario stores \u00b7 45% off or more",
       "live": true
     },
     {
@@ -85,7 +85,7 @@
       "name": "Best Buy",
       "path": "best-buy/",
       "logo": null,
-      "tagline": "Ontario stores \u00b7 in-store pickup stock \u00b7 50% off or more",
+      "tagline": "Ontario stores \u00b7 in-store pickup stock \u00b7 45% off or more",
       "live": true
     }
   ]

@@ -1,7 +1,7 @@
 // Best Buy Canada (bestbuy.ca), Ontario stores. Run in a signed-out bestbuy.ca tab (any page). Does not change the selected store.
 // Uses the site's own endpoints, one request at a time (400 ms pause), same-origin:
 //   /api/v2/json/locations     store list (postal code + radius)
-//   /api/v2/json/search        products "50% Off or More" AND "Sold & Shipped By: Best Buy" (marketplace sellers are left out)
+//   /api/v2/json/search        products "40% Off or More" (the site has no 45% step; items under 45% are dropped here) AND "Sold & Shipped By: Best Buy" (marketplace sellers are left out)
 //   /ecomm-api/availability/products   pickup stock (quantityOnHand) per store for up to 40 products x all Ontario stores
 // Prices are the same at every store; what differs is which stores have stock. An item in stock at every Ontario store is left out.
 // Open Box items are left out. Result: window.__BB (progress) and window.__bbExport() / window.__bbDownload(obj, name).
@@ -11,7 +11,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const PAUSE = 400;
   const SEARCH = '/api/v2/json/search?categoryid=&currentRegion=ON&include=facets&lang=en-CA&pageSize=100&query=&exp=&sortBy=relevance&sortDir=desc';
-  const BASE_PATH = 'discount0enrchstring:50% Off or More;soldandshippedby0enrchstring:Best Buy';
+  const BASE_PATH = 'discount0enrchstring:40% Off or More;soldandshippedby0enrchstring:Best Buy';
   const searchUrl = (path, page) => SEARCH + '&path=' + encodeURIComponent(path) + '&page=' + page;
 
   async function getJ(url, tries) {
@@ -39,12 +39,12 @@
       R.storeTypes = [...new Set(Object.values(m).map((s) => s.type))];
       R.stores = Object.values(m).sort((a, b) => String(a.name).localeCompare(String(b.name))).map((s) => ({ id: Number(s.locationId), name: s.name || s.city, addr: [s.address1, s.city, s.region, s.postalCode].filter(Boolean).join(', '), lat: s.lat, lng: s.lng }));
 
-      // 2. The list: the site's "50% Off or More" filter (local check is 45%), sold by Best Buy
+      // 2. The list: the site's "40% Off or More" filter, then only items 45% off or more are kept, sold by Best Buy
       R.phase = 'list';
       const first = await getJ(searchUrl(BASE_PATH, 1));
       if (!first) throw new Error('no list');
       R.listTotal = first.total;
-      const take = (d) => { for (const p of (d.products || [])) { if (p.isMarketplace || p.seller || /open box/i.test(p.name || '')) continue; if (!R.items[p.sku]) R.items[p.sku] = { t: p.name, u: p.productUrl, reg: p.regularPrice, sale: p.salePrice, i: p.thumbnailImage || '' }; } };
+      const take = (d) => { for (const p of (d.products || [])) { if (p.isMarketplace || p.seller || /open box/i.test(p.name || '')) continue; if (!(p.regularPrice > 0 && p.salePrice > 0 && p.salePrice <= p.regularPrice * 0.55 + 0.005)) continue; if (!R.items[p.sku]) R.items[p.sku] = { t: p.name, u: p.productUrl, reg: p.regularPrice, sale: p.salePrice, i: p.thumbnailImage || '' }; } };
       take(first);
       for (let pg = 2; pg <= first.totalPages; pg++) { const d = await getJ(searchUrl(BASE_PATH, pg)); if (d) take(d); await sleep(PAUSE); }
 
