@@ -1,6 +1,6 @@
 # Daily refresh runbook
 
-Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's + Sport Chek + Best Buy)" (6:34 am ET) in the owner's Chrome.
+Run by the scheduled task "Outlier daily refresh (Canadian Tire + Home Hardware + RONA + Mark's + Home Depot + Amazon.ca + Bass Pro + The Brick + Leon's + Sport Chek + Best Buy + Princess Auto)" (6:34 am ET) in the owner's Chrome.
 Every request is one the retailer's own site makes: one at a time per site with a 350 ms pause (Mark's: up to 6 at a time with a 150 ms pause, see its section).
 
 ## Threshold: 45% (owner, 2026-12-04: "include all deals 45% off or higher")
@@ -176,6 +176,19 @@ Best Buy Canada prices are the same at every store; what differs is which stores
 6. Commit only `data/best-buy/deals.json` and push to `main`.
 
 On 2026-12-01: 93 Ontario locations, 542 items sold by Best Buy at 50% off or more, 390 in stock at some Ontario location (43 at only one), 150 with no Ontario stock. The "was" price is Best Buy's own regular price and can be inflated.
+
+## Princess Auto (princessauto.com)
+
+Princess Auto Canada prices are the same at every store; what differs is which stores have stock. The site's product list is not in the page HTML: the page asks Constructor.io (`ac.cnstrc.com/browse/...`, no sign-in) and every product comes back with its stock quantity at every store (`availabilityDetails`), so no per-store requests are needed. The scan reads `/api/locations` (23 Ontario stores, province `ON`, the store ids are the same ids used in `availabilityDetails`), then each of the 17 top-level departments (`/browse/groups`) x clearance / on sale / hot buy (`filters[clearance|on_sale|hotbuy]=True`, 100 per page), and keeps items at 45% off or more (sale price, or the price shown, against the regular price) that are in stock (qty > 0) at 1+ Ontario stores. The department is the category. About 1 minute, one request at a time with a 300 ms pause.
+
+1. Open https://www.princessauto.com/en/clearance in a new Chrome tab, signed out, and wait for the product list to load (the scan reads the site's own search key from that page's network log). Does not change the selected store.
+2. Paste `refresh/pa_scan.js`. Poll with `JSON.stringify({ph:__PA.phase,done:__PA.done,total:__PA.total,items:Object.keys(__PA.items).length,errs:__PA.errs.length,fatal:__PA.fatal,fin:__PA.finished})` until `fin` is true (`total` is 51: 17 departments x 3).
+3. `window.__paDownload(window.__paExport(), 'princess-auto-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name).
+4. Stage the file, run `python3 -I refresh/build_data.py <raw.json> data/princess-auto/deals.json pa`.
+5. Checks before pushing: stores == 23 (or close), items >= 500, dropped.bad_url == 0, with_stock_count > 0, errs == 0 in the export. About 17% of items have the site's own "no image" placeholder (kept without a photo, `with_image` about 83%).
+6. Commit only `data/princess-auto/deals.json` and push to `main`.
+
+On 2026-12-05: 23 Ontario stores, 1,637 items at 45% off or more, 1,391 in stock at some Ontario store (190 at only one), 246 with no Ontario stock, none in stock at every store. The "was" price is Princess Auto's own regular price. Stop if the feed answers 401/403 (the scan stops by itself, `fatal`).
 
 ## Amazon.ca
 

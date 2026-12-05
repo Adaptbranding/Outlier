@@ -134,6 +134,8 @@
       img: ctImg('media-www.sportchek.ca', /^https:\/\/media-www\.sportchek\.ca\/[A-Za-z0-9\/_.\-]+$/) },
     'best-buy': { data: 'data/best-buy/deals.json', site: 'https://www.bestbuy.ca', pad: false, kind: 'ct', stock: ctStock,
       img: (v) => { const m = typeof v === 'string' && v.match(/^multimedia\/products\/\d+x\d+\/(\d+\/\d+\/\d+\.(?:jpg|png))$/); return m ? 'https://multimedia.bbycastatic.ca/multimedia/products/500x500/' + m[1] : ''; } },
+    'princess-auto': { data: 'data/princess-auto/deals.json', site: 'https://www.princessauto.com', pad: false, kind: 'ct', stock: ctStock,
+      img: (v) => { const m = typeof v === 'string' && v.match(/^(products\/\d+\/\d+\/[A-Za-z0-9_.\-]+\.(?:jpg|png))$/); return m ? 'https://cdn11.bigcommerce.com/s-xq5b6wwjc4/images/stencil/400w/' + m[1] : ''; } },
     'home-hardware': { data: 'data/home-hardware/deals.json', site: 'https://www.homehardware.ca', pad: false, kind: 'hw',
       stock: (d) => d.q > 0 ? d.q + ' in store' : d.w > 0 ? 'ships to store' : 'stock not checked',
       img: (v) => /^https:\/\/homehardware\.sirv\.com\/products\/\d+\/\d+\.view$/.test(v) ? v + '?thumb=image&w=400&q=75' : '' },

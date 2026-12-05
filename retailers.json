@@ -87,6 +87,14 @@
       "logo": null,
       "tagline": "Ontario stores \u00b7 in-store pickup stock \u00b7 45% off or more",
       "live": true
+    },
+    {
+      "id": "princess-auto",
+      "name": "Princess Auto",
+      "path": "princess-auto/",
+      "logo": null,
+      "tagline": "Ontario stores \u00b7 clearance and sale stock \u00b7 45% off or more",
+      "live": true
     }
   ]
 }

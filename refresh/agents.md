@@ -91,3 +91,8 @@ Poll with the README's Sport Chek one-liner (about 1-2 hours). Export and build 
 Open https://www.bestbuy.ca/en-ca/collection/best-buy-clearance/113065 in your tab, signed out, and leave the store alone. Paste refresh/bb_scan.js, then
 refresh/keepalive.js, and check `window.__keepState` is "open". Poll with the README's Best Buy one-liner (about 3-5 minutes). Export and build with the README's
 Best Buy steps 3 and 4 (`build_data.py ... bb`). Report the store count, kept items, single-store items and errs.
+
+## Princess Auto
+
+Open https://www.princessauto.com/en/clearance in your tab, signed out, and wait for the list to load. Paste refresh/pa_scan.js and poll with the README's Princess Auto
+one-liner (about 1 minute). Export and build with the README's Princess Auto steps 3 and 4 (`build_data.py ... pa`). Report the store count, kept items, single-store items and errs.
