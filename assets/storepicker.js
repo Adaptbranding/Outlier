@@ -1,8 +1,10 @@
 // Searchable store picker shared by every deal page.
-//   StorePicker.mount(selectEl)   turn a <select> into a type-to-search list; the select stays in the page (hidden) as the
+//   StorePicker.mount(selectEl, {always:true})   turn a <select> into a type-to-search list; the select stays in the page (hidden) as the
 //                                 source of truth, so code that reads select.value or listens for "change" keeps working
 //   StorePicker.refresh(selectEl) re-read the select's options after they were added or changed (Search all fills it as stores load)
 //   StorePicker.sync(selectEl)    show the select's current value (after setting select.value from code)
+// On a phone-width screen (640px or less) the plain drop-down menu is used instead: the picker is taken off, the <select> is
+// shown, and the type-to-search list comes back when the screen is wider (rotating the phone, resizing a window).
 // The first <option> is the "any store" choice. An option may carry data-sub="..." (its address); it is shown under the name,
 // and typing matches the name, the address and the postcode (accents and capitals are ignored, every word must match).
 (function () {
@@ -10,7 +12,10 @@
   const norm = (s) => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   let uid = 0;
 
-  function mount(sel) {
+  const phone = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+  const managed = new Set();
+
+  function build(sel) {
     if (!sel) return null;
     if (sel._sp) { sel._sp.refresh(); return sel._sp; }
     const wrap = sel.closest('.sel') || sel.parentNode;
@@ -107,11 +112,36 @@
       input.focus();
     });
 
-    const api = { refresh() { read(); paint(); if (open) draw(); }, sync() { paint(); if (open) draw(); } };
+    const api = {
+      refresh() { read(); paint(); if (open) draw(); },
+      sync() { paint(); if (open) draw(); },
+      destroy() {
+        input.remove(); clear.remove(); list.remove();
+        wrap.classList.remove('sp');
+        sel.classList.remove('sp-native'); sel.removeAttribute('tabindex'); sel.removeAttribute('aria-hidden');
+        delete sel._sp;
+      }
+    };
     sel._sp = api;
     read(); paint();
     return api;
   }
+
+  // opts.always: keep the type-to-search list on phones too (Search all, where the list has every store and city in Ontario).
+  function mount(sel, opts) {
+    if (!sel) return null;
+    if (opts && opts.always) return build(sel);
+    managed.add(sel);
+    if (phone.matches) return null;  // phone: the native drop-down menu stays
+    return build(sel);
+  }
+  function onScreen() {
+    managed.forEach((sel) => {
+      if (phone.matches) { if (sel._sp) sel._sp.destroy(); }
+      else build(sel);
+    });
+  }
+  if (phone.addEventListener) phone.addEventListener('change', onScreen); else if (phone.addListener) phone.addListener(onScreen);
 
   window.StorePicker = {
     mount,
