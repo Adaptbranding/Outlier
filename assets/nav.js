@@ -19,6 +19,19 @@
     const saved = `<a href="${base}saved/"${here === 'saved' ? ' aria-current="page"' : ''}>${heart}Saved<span class="navcount" id="navcount" hidden></span></a>`;
     const acct = '<button type="button" class="acct" id="acctbtn">Sign in</button>';
     menu.innerHTML = home + items + search + saved + flip + acct;
+    // Phones (640px and narrower, see site.css): the menu is a dropdown behind one "Stores" button instead of a row of logos to
+    // swipe through; the current page is highlighted in the list. On wider screens the button is hidden and the row shows as before.
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'menubtn'; btn.id = 'menubtn';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'menu');
+    btn.innerHTML = `<span>Stores</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    menu.parentNode.insertBefore(btn, menu);
+    const setOpen = (open) => { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+    document.addEventListener('click', (e) => { if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); btn.focus(); } });
+    menu.addEventListener('click', (e) => { if (e.target.closest('a, .acct')) setOpen(false); });
+    window.addEventListener('resize', () => { if (!btn.offsetParent && menu.classList.contains('open')) setOpen(false); });
     // The count needs saved.js; pages that do not load it get it here.
     const count = () => { const n = window.Saved ? window.Saved.count() : 0, c = document.getElementById('navcount'); if (c) { c.textContent = n; c.hidden = !n; } };
     // Optional account sync: sync.js adds nothing to the page until someone signs in (the Supabase library loads then).
