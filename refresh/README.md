@@ -298,6 +298,8 @@ One online price for the whole site (store 0 in the data), plus a stock list for
 5. Stage that file from Downloads, run `python3 -I refresh/bp_build.py <raw.json> data/bass-pro/deals.json`. It prints the checks (scanned >= 85% of the list, no scan errors, kept >= 100, images >= 90%, each store's list read in full) and exits 1 if one fails.
 6. Commit only `data/bass-pro/deals.json` ("Refresh Bass Pro data YYYY-MM-DD") and push to `main`.
 
+Products that none of the four Ontario stores lists as available are left out (owner, 2026-12-09: "Remove items from bass proshops that have no stock"): `bp_build.py` drops them and prints `no_ontario_stock`. On 2026-12-09 that was 243 of 566, leaving 323.
+
 ## The Brick (thebrick.com)
 
 The Brick prices online by "zone", not by store, and every Ontario store belongs to one zone. `refresh/brick_stores.json` lists the 58 Ontario stores with their zone (ZBA, ZBC, ZBO, ZCA, ZFA, ZFF, ZBW); `brick_build.py` gives each store its zone's price, so the page can show what each store's area pays. Product pages and the scan read public JSON from the site, so no store has to be selected (about 30,000 products).

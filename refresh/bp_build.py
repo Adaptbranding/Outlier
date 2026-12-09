@@ -6,7 +6,8 @@ Same row layout as the Amazon.ca file (store 0 is the online price), plus one ex
   [code, title, url, brand, sku, [category index], 0, [[0, sale, None, regular, None]], image path, first seen, note, in-store]
 in-store = the store numbers (1 to 4, the order of "stores") whose "Available in Store" list has the product. The price is the
 same online price everywhere. Store lists come from the scan's per-store pass (raw["inStore"], keyed by basspro.ca store code).
-Keeps products whose sale price is 45% off or more of the regular price. A product with several options at different prices
+Keeps products whose sale price is 45% off or more of the regular price and that at least one of the four Ontario stores lists as available
+(products no store has are left out, 2026-12-09, owner request). A product with several options at different prices
 is kept at the option with the biggest discount (note "options"). Checks are printed; exit status 1 when one fails.
 """
 import datetime
@@ -37,6 +38,7 @@ in_store = {c: set(raw.get("inStore", {}).get(c, [])) for c in CODES}
 
 BRAND = re.compile(r"^([A-Z][A-Za-z0-9'’.&\- ]{1,32}?)[®™]")
 rows, cats, bad = [], [], {"price": 0, "title": 0, "slug": 0}
+no_stock = 0
 seen = set()
 for it in raw["items"]:
     slug, title = it.get("slug", ""), (it.get("title") or "").strip()
@@ -57,6 +59,9 @@ for it in raw["items"]:
         bad["price"] += 1
         continue
     if 1 - sale / orig < 0.4495:
+        continue
+    if not any(slug in in_store[c] for c in CODES):  # no Ontario store has it: left out
+        no_stock += 1
         continue
     seen.add(slug)
     cat = it.get("cat") or "Other"
@@ -97,7 +102,7 @@ for c in CODES:  # each store's list was read in full (its own reported total) a
     got, want = len(in_store[c]), raw.get("storeTotals", {}).get(c, 0)
     checks["store %s list >= 95%% of its %d" % (c, want)] = want > 0 and got >= 0.95 * want
     checks["store %s lists products from the Sale list" % c] = got > 0 and len(in_store[c] & {i.get("slug") for i in raw["items"]}) >= 0.8 * got
-print(json.dumps({"list_total": raw["total"], "scanned": scanned, "kept": len(rows), "cats": len(order), "bad": bad,
+print(json.dumps({"list_total": raw["total"], "scanned": scanned, "kept": len(rows), "cats": len(order), "bad": bad, "no_ontario_stock": no_stock,
                   "with_image": sum(1 for r in rows if r[8]), "in_store": {c: sum(1 for r in rows if CODES.index(c) + 1 in r[11]) for c in CODES}, "new_today": sum(1 for r in rows if r[9] == today)}))
 for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
