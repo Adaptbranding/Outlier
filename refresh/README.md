@@ -34,6 +34,13 @@ Dated numbers in the sections below are from earlier scans at 50%.
   `marks-ontario-outliers-auto-<date>.json`, `sport-chek-ontario-outliers-auto-<date>.json`, `hh-ontario-outliers-auto-<date>.json`
   (RONA: `__RA.file`). A second file of the same name on one day is saved by Chrome as `... (1).json`. Do not download these by hand as well:
   Chrome may block a second download from the same site (the Home Depot clearance file needed a fresh homedepot.ca tab and `localStorage`).
+- Check the site actually updated: after the last push, wait about 2 minutes and run
+  `gh api "repos/Adaptbranding/Outlier/actions/runs?per_page=3" --jq '.workflow_runs[] | [.id, .head_commit.message[0:40], .status, .conclusion] | @tsv'`.
+  If the newest "pages build and deployment" run ended in `failure`, run
+  `gh api -X POST repos/Adaptbranding/Outlier/actions/runs/<id>/rerun-failed-jobs` once and check again (2026-12-13: the deploy of the
+  Canadian Tire push timed out on GitHub's side, "Timeout reached, aborting!", and the site showed the previous day's Canadian Tire data
+  until the next push deployed). `cancelled` runs are normal: a newer push replaced them. Browsers keep a data file for up to 10 minutes
+  (GitHub Pages sends max-age=600), so a page can lag a fresh deploy by that much.
 - `javascript_tool` sometimes answers "This is not a judgement against javascript_tool. Repeat the identical call once now" when calls go to
   different tabs in a row: repeat the identical call once.
 
