@@ -12,6 +12,33 @@ The cut-off used to be 50% and is now 45% everywhere the scripts check it themse
 Canadian Tire (`q1=40% and up` in `scan.js`, about 55% more pages than at 50%, so allow about 60 minutes) and Best Buy (the "40% Off or More" facet in `bb_scan.js`).
 Dated numbers in the sections below are from earlier scans at 50%.
 
+## Retries, lost tabs and tab count (owner, 2026-12-13: "remove blocks if the first scan fails, try again immediately")
+
+- A scan that stops on a block (403/429/503 or a challenge page) or any other failure is run again at once, in a fresh tab. If the second try
+  also fails, try a third time after the other scans have finished (or 15 minutes later). Never solve or try to get past a CAPTCHA/challenge
+  page: if one is still there after the retries, report it, so the owner can clear it in their own Chrome (for RONA: open rona.ca and click the
+  store name at the top to change store; the check appears there).
+- RONA: `rona_scan.js` retries a blocked request once after 15 s, uses its saved store list (`RONA_STORES`) when only the store-list request
+  is challenged (2026-12-13: that request was challenged while every list page loaded), and a second paste after a block resumes the scan
+  (finished stores are kept).
+- A lost tab (Chrome drops the extension's tab group; it happened on 2026-12-02 and 2026-12-13 with 9 tabs open) is not a reason to give up:
+  the Canadian Tire, Mark's, Sport Chek, Home Hardware and RONA scans save their file to Downloads by themselves when they finish (names below),
+  so wait for the file; if it has not arrived by the time the scan should have finished, start that scan again in a new tab at once.
+- Keep at most 4 scan tabs open at once: start the long ones (Canadian Tire, RONA, Mark's, Home Hardware) first, then run the others one at a
+  time in a fifth tab as each long one finishes. Nine tabs at once is what preceded the 2026-12-13 tab-group loss.
+- Auto-saved file names (date = the day the scan started, UTC): `ct-ontario-outliers-auto-<YYYY-MM-DD>.json`,
+  `marks-ontario-outliers-auto-<date>.json`, `sport-chek-ontario-outliers-auto-<date>.json`, `hh-ontario-outliers-auto-<date>.json`
+  (RONA: `__RA.file`). A second file of the same name on one day is saved by Chrome as `... (1).json`. Do not download these by hand as well:
+  Chrome may block a second download from the same site (the Home Depot clearance file needed a fresh homedepot.ca tab and `localStorage`).
+- `javascript_tool` sometimes answers "This is not a judgement against javascript_tool. Repeat the identical call once now" when calls go to
+  different tabs in a row: repeat the identical call once.
+
+## Amazon.ca: paused (2026-12-13)
+
+The Chrome extension refuses to open amazon.ca ("This site is not allowed due to safety restrictions") since about 2026-12-05, so Amazon was
+last scanned on 2026-12-04. At the owner's choice the Amazon page is hidden (`live: false` in `retailers.json`: not in the menu, home page or
+Search all) and the nightly task no longer scans it. The data and scripts stay in the repo; set `live` back to true after a successful scan.
+
 ## Run all four at the same time
 
 (If your instructions run the retailers one after another instead, follow each retailer's own section below in turn: the Canadian Tire
@@ -34,7 +61,7 @@ The main session starts four agents at once, one per retailer, with the prompts 
 block, verbatim). Each agent opens its own tab, runs its scan, exports, stages the file and reports back; it does not touch git. The main
 session stays out of the browser and, as each report arrives, builds straight into `data/<retailer>/deals.json`, runs that retailer's checks,
 commits only that file, `git pull --rebase origin main` and pushes. If an agent could not stage its file it gives the file name and the
-main session stages it. A retailer whose agent reports a block (403/429/503/challenge) is not retried that day.
+main session stages it. A retailer whose agent reports a block (403/429/503/challenge) is retried at once, and once more later (see "Retries, lost tabs and tab count").
 
 ## Every store, every day
 
@@ -50,7 +77,8 @@ main session stages it. A retailer whose agent reports a block (403/429/503/chal
 2. Run `refresh/hook.js` in the tab, click "Goto Page 2", wait ~5 s, confirm `!!window.__cap2` (the search headers; scan.js no longer needs the PriceAvailability ones).
 3. Run `refresh/scan.js` (background job, about 40 minutes). Poll with
    `JSON.stringify({phase:__R.phase,done:__R.done,stores:__R.stores&&__R.stores.length,req:__R.req,errs:__R.errs.length,incomplete:__R.incomplete.length,aborted:__R.aborted||null,finished:__R.finished})`.
-4. When finished: `window.__download(window.__buildExport4(), 'ct-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
+4. When finished the scan saves its own file: `__R.file` (`ct-ontario-outliers-auto-<start date>.json`). Only if it is not in Downloads:
+   `window.__download(window.__buildExport4(), 'ct-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
 5. Stage that file from Downloads, run `python3 -I refresh/build_data.py <raw.json> data/canadian-tire/deals.json`.
 6. Checks before pushing: stores >= 195, items >= 300, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items.
 7. Commit only `data/canadian-tire/deals.json` and push to `main`. GitHub Pages redeploys on its own.
@@ -68,7 +96,8 @@ about two thirds of all requests). Categories come from the published data; only
    Online Clearance list), then asks for price and stock at each store for those candidates, 200 per request (about an hour in all;
    2026-11-19: 68 minutes, of which the per-store check was 52).
    Poll with `JSON.stringify({phase:__HH.phase,done:__HH.done,total:__HH.total,errs:__HH.errs.length,incomplete:(__HH.incomplete||[]).length,aborted:__HH.aborted,finished:__HH.finished})`.
-3. When `finished` is true: `window.__hhDownload(window.__hhExport(), 'hh-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
+3. When `finished` is true the scan has saved its own file: `__HH.file` (`hh-ontario-outliers-auto-<date>.json`). Only if it is missing:
+   `window.__hhDownload(window.__hhExport(), 'hh-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')`.
 4. Stage that file from Downloads, run `python3 -I refresh/build_data.py <raw.json> data/home-hardware/deals.json hh`.
 5. Checks before pushing: stores >= 300, items >= 20, dropped.bad_url == 0, with_image >= 90% of items.
 6. Commit only `data/home-hardware/deals.json` and push to `main`.
@@ -129,6 +158,7 @@ tries to get around one; unfinished stores are listed as incomplete and keep the
 Trial 2026-11-23 at 4 stores: Etobicoke 1,608 -> 1,637 deals, Welland 877 -> 906, Bancroft 53 -> 55, Rodney 0 -> 4 (weekly deals added 69
 store deals); 91 pages in 2 min 18 s, no errors.
 
+(2026-12-13: the owner now wants a failed scan retried at once; see "Retries, lost tabs and tab count". The note below is why retries stay few.)
 Once a day only: on 2026-11-19, after two full RONA scans plus tests in one day (several thousand requests within a few hours), rona.ca
 started answering every request with a 403 and a challenge page; one scan a day had run without trouble for three days. The block
 lifted on its own within about an hour and a half (a third scan then ran cleanly). Avoid extra RONA scans on the same day, and never try
@@ -145,7 +175,7 @@ Same platform as Canadian Tire (marks.com). The sale lists show one price for ev
 1. Open https://www.marks.com/en/sale-clearance/sale.html in a new Chrome tab. Do not change the selected store, and do not open marks.com in a second tab while the scan runs (the store choice is shared between tabs).
 2. Run `refresh/marks_hook.js`, then click "Goto Next Page" (page 2) and wait ~5 s. Confirm `!!window.__cap`.
 3. Run `refresh/marks_scan.js`, then paste `refresh/keepalive.js` in the same tab and check `window.__keepState` is `open`. Phases: stores, catalogue (everything in sale-clearance, about 5,300 products), screen (whole catalogue at 6 spread-out stores; a product becomes a candidate if it is discounted at any of them), full (each candidate at every other Ontario store). About 2-3 hours. Poll with `JSON.stringify({phase:__R.phase,done:__R.done,total:__R.total,stores:__R.stores&&__R.stores.length,cat:__R.codes.length,cand:__R.cand&&__R.cand.length,errs:__R.errs.length,fatal:__R.fatal,finished:__R.finished})`.
-4. When finished: `window.__download(window.__buildExport(), 'marks-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name), then `indexedDB.deleteDatabase('marksScan')`.
+4. When finished the scan saves its own file: `__R.file` (`marks-ontario-outliers-auto-<start date>.json`); only if it is missing: `window.__download(window.__buildExport(), 'marks-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name). Then `indexedDB.deleteDatabase('marksScan')`.
 5. Stage the file, run `python3 -I refresh/build_data.py <raw.json> data/marks/deals.json` (the `ct` rules fit Mark's: same `/en/pdp/...html` paths and `product/...` image paths).
 6. Checks before pushing: stores >= 120, items >= 50, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items.
 7. Commit only `data/marks/deals.json` and push to `main`.
@@ -157,7 +187,7 @@ Same platform as Canadian Tire and Mark's (sportchek.ca, banner `SC`). Clearance
 1. Open https://www.sportchek.ca/en/sale-clearance/clearance.html in a new Chrome tab. Do not change the selected store, and do not open sportchek.ca in a second tab while the scan runs (the store choice is shared between tabs). Scroll to the top before using the store picker: the page restores its scroll position.
 2. Run `refresh/sc_hook.js`, then click "Goto Next Page" (page 2) and wait ~5 s. Confirm `!!window.__cap`.
 3. Run `refresh/sc_scan.js`, then paste `refresh/keepalive.js` in the same tab and check `window.__keepState` is `open`. Phases: stores, catalogue (everything in clearance, about 4,470 products), screen (whole catalogue at 6 spread-out stores; a product becomes a candidate if it is 50% off or more at any of them), full (each candidate at every other Ontario store). Poll with `JSON.stringify({phase:__R.phase,done:__R.done,total:__R.total,stores:__R.stores&&__R.stores.length,cat:__R.codes.length,cand:__R.cand&&__R.cand.length,errs:__R.errs.length,fatal:__R.fatal,finished:__R.finished})`.
-4. When finished: `window.__download(window.__buildExport(), 'sport-chek-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name), then `indexedDB.deleteDatabase('scScan')`.
+4. When finished the scan saves its own file: `__R.file` (`sport-chek-ontario-outliers-auto-<start date>.json`); only if it is missing: `window.__download(window.__buildExport(), 'sport-chek-ontario-outliers-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json')` (unique name). Then `indexedDB.deleteDatabase('scScan')`.
 5. Stage the file, run `python3 -I refresh/build_data.py <raw.json> data/sport-chek/deals.json` (the `ct` rules fit: same `/en/pdp/...html` paths and `product/...` image paths).
 6. Checks before pushing: stores >= 70, items >= 50, dropped.bad_url == 0, with_stock_count > 0, with_image >= 90% of items.
 7. Commit only `data/sport-chek/deals.json` and push to `main`.

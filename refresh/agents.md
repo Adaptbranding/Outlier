@@ -15,7 +15,7 @@ commit or push anything: the main session does that.
 1. Load the tools in ONE ToolSearch call: `select:mcp__claude-in-chrome__select_browser,mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__find,mcp__claude-in-chrome__computer,mcp__remote-devices__device_stage_files`.
 2. Call select_browser with deviceId 7982f1d7-2631-4e96-b2a6-6e72fbf07564 (Browser 1), then tabs_context_mcp with createIfEmpty:true, then
    tabs_create_mcp to get a tab of your own. Use only that tab id from then on. Never navigate, run code in or close any other tab: the other
-   agents' scans run in them. If a tool says your tab is gone, call tabs_context_mcp and report it; do not start the scan again.
+   agents' scans run in them. If a tool says your tab is gone, call tabs_context_mcp, wait for the scan's own file (README: "Retries, lost tabs and tab count"), and if it has not arrived when the scan should have finished, start the scan again in a new tab.
 3. To run a script, read the file and pass its full contents to javascript_tool. A javascript_tool call must return within 45 s, so never wait
    inside one; between polls run Bash `sleep 290` (timeout 300000). Return only counts and short strings from javascript_tool (output that
    contains URLs with query strings is blocked).
@@ -46,8 +46,8 @@ refresh/hh_scan.js, then refresh/keepalive.js, and check `window.__keepState` is
 
 Open https://www.rona.ca/en/promotions/clearance in your tab. First check that the site answers, with one request:
 `const r=await fetch('/en/promotions/clearance',{credentials:'include'});const h=await r.text();JSON.stringify({status:r.status,challenge:/captcha-delivery|geo\.captcha/i.test(h.slice(0,5000))})`.
-If the status is 403, 429 or 503 or challenge is true, stop: close your tab and report "RONA blocked" with the status (do not retry and do
-not open rona.ca again). Otherwise paste refresh/rona_scan.js, then refresh/keepalive.js, check `window.__keepState` is "open", poll with
+If the status is 403, 429 or 503 or challenge is true, wait 15 s and check once more; the scan itself also falls back to its saved store
+list. If the list pages themselves are blocked, report "RONA blocked" with the status (the main session retries per the README). Otherwise paste refresh/rona_scan.js, then refresh/keepalive.js, check `window.__keepState` is "open", poll with
 the runbook's RONA one-liner (about 75 minutes). The scan downloads its own file when it ends (name in `__RA.file`); if your tab is lost,
 follow the runbook's "If the scan tab can't be reached" steps for RONA (never start a second RONA scan).
 
