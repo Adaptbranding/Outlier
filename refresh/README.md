@@ -21,7 +21,11 @@ Dated numbers in the sections below are from earlier scans at 50%.
 - RONA: `rona_scan.js` retries a blocked request once after 15 s, uses its saved store list (`RONA_STORES`) when only the store-list request
   is challenged (2026-12-13: that request was challenged while every list page loaded), and a second paste after a block resumes the scan
   (finished stores are kept).
-- A lost tab (Chrome drops the extension's tab group; it happened on 2026-12-02 and 2026-12-13 with 9 tabs open) is not a reason to give up:
+- NEVER close the first tab of the group (the tab `tabs_context_mcp` with `createIfEmpty:true` opened) until the very end of the run:
+  closing it drops the whole tab group and every other scan tab becomes unreachable (seen twice on 2026-12-13: 06:15 and 18:33 UTC, each
+  time right after that first tab was closed; closing any other tab never did it). Keep that tab open (use it for the short scans) and close
+  it last, after every file is staged.
+- A lost tab (Chrome drops the extension's tab group; it happened on 2026-12-02 and twice on 2026-12-13) is not a reason to give up:
   the Canadian Tire, Mark's, Sport Chek, Home Hardware and RONA scans save their file to Downloads by themselves when they finish (names below),
   so wait for the file; if it has not arrived by the time the scan should have finished, start that scan again in a new tab at once.
 - Keep at most 4 scan tabs open at once: start the long ones (Canadian Tire, RONA, Mark's, Home Hardware) first, then run the others one at a
