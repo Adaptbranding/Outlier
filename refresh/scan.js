@@ -165,6 +165,12 @@ window.__R = { phase: 'stores', started: Date.now(), stores: null, idx: 0, done:
     R.errs.push({ what: 'exception', status: String(e && e.message).slice(0, 80) }); R.aborted = R.aborted || 'exception';
   } finally {
     R.finished = true; R.phase = 'done'; R.ended = Date.now();
+    // Save the file by itself (2026-12-13), named after the day the scan started, so it reaches Downloads even if this tab can no longer
+    // be reached (Chrome sometimes drops the extension's tab group mid-scan). Do not download again by hand: Chrome may block a second download.
+    try {
+      R.file = 'ct-ontario-outliers-auto-' + new Date(R.started).toISOString().slice(0, 10) + '.json';
+      if (R.stores && R.stores.length) window.__download(window.__buildExport4(), R.file);
+    } catch (e) { R.errs.push({ what: 'autosave', status: String(e && e.message).slice(0, 60) }); }
   }
 })();
 'started'

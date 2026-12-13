@@ -123,6 +123,10 @@
       const left = {}; rest.forEach((sid) => (left[sid] = bC.length));
       await pool(rest.flatMap((sid) => bC.map((b) => async () => { await lookup(sid, b); if (--left[sid] === 0) { try { await put('store:' + sid, R.perStore[sid]); } catch (e) {} } })), 6);
       R.finished = true; R.ended = Date.now(); R.phase = 'done';
+      // Save the file by itself (2026-12-13), named after the day the scan started, so it reaches Downloads even if this tab can no
+      // longer be reached. Do not download again by hand: Chrome may block a second download from the same site.
+      try { R.file = 'sport-chek-ontario-outliers-auto-' + new Date(R.started).toISOString().slice(0, 10) + '.json'; window.__download(window.__buildExport(), R.file); }
+      catch (e) { R.errs.push({ s: 'autosave', a: String(e && e.message).slice(0, 60) }); }
     } catch (e) { R.fatal = String(e && e.message || e); }
   })();
 

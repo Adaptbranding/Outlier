@@ -168,4 +168,8 @@ window.__hhDownload = function (obj, name) {
     incomplete: R.incomplete.map(si => Number(live[si].code))
   });
   R.items = items.length; R.finished = true; R.phase = 'done';
+  // Save the file by itself (2026-12-13), named after the day the scan ran, so it reaches Downloads even if this tab can no longer be
+  // reached. Do not download again by hand: Chrome may block a second download from the same site.
+  try { R.file = 'hh-ontario-outliers-auto-' + new Date().toISOString().slice(0, 10) + '.json'; window.__hhDownload(window.__hhExport(), R.file); }
+  catch (e) { R.errs.push({ what: 'autosave', status: String(e && e.message).slice(0, 60) }); }
 })().catch(e => { const R = window.__HH; R.errs.push({ what: 'exception', status: String(e && e.message).slice(0, 80) }); R.aborted = R.aborted || 'exception'; R.finished = true; R.phase = 'done'; });

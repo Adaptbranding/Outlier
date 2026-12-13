@@ -414,7 +414,7 @@
     $('stats').innerHTML = `<span><b>${total.toLocaleString()}</b> deals</span>${tracked ? `<span><b>${fresh.toLocaleString()}</b> new in latest update</span>` : ''}<span><b>${ok.length}</b> of ${RET.length} stores loaded</span>`;
     const fmtDay = (r) => { const d = new Date(r.D.generated); return isNaN(d) ? '' : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }); };
     $('foot').innerHTML = 'This page combines the daily scans of ' + ok.map(r => `<a href="../${esc(r.path)}">${esc(r.name)}</a> (updated ${esc(fmtDay(r))})`).join(', ') +
-      '. Each store page explains how its prices and stock are read. Store deals are Ontario items 45% off or more at some stores but not all; Amazon.ca deals are 45% off or more on items of any list price in electronics, tools, furniture, sports, outdoors, camping, hunting, large and kitchen appliances, sinks and cabinets, outdoor power equipment, snow removal, tools, clothing, shoes and boots, automotive, home, garden, pets, health and beauty, food, candy. Bass Pro Shops deals are the 50%-off-or-more products in the Sale list on basspro.ca (online prices, not checked store by store). Stock changes quickly, so call the store before you drive. "New" means the deal was not in the previous daily update. Product photos load from each retailer\'s image servers and belong to that retailer and its brands. This is an independent tool and is not affiliated with any retailer.';
+      '. Each store page explains how its prices and stock are read. Store deals are Ontario items 45% off or more at some stores but not all. Bass Pro Shops deals are the 50%-off-or-more products in the Sale list on basspro.ca (online prices, not checked store by store). Stock changes quickly, so call the store before you drive. "New" means the deal was not in the previous daily update. Product photos load from each retailer\'s image servers and belong to that retailer and its brands. This is an independent tool and is not affiliated with any retailer.';
   }
 
   function openStores(i) {
@@ -490,6 +490,9 @@
     syncLoc();
   }
 
+  // Files arrive one by one: redraw at most every 250 ms instead of once per file (12 full redraws made the page slow to settle).
+  let pending = null;
+  const refreshSoon = () => { if (pending) return; pending = setTimeout(() => { pending = null; note(); summary(); locOpts(); render(true); }, 250); };
   fetch('../retailers.json').then(r => r.json()).then(d => {
     RET = d.retailers.filter(x => x.live && CFG[x.id]).map(x => ({ id: x.id, name: x.name, path: x.path, cfg: CFG[x.id], items: [], stores: [], state: 'loading' }));
     RET.forEach(r => state.on.add(r.id));
@@ -502,7 +505,7 @@
       fetch('../' + r.cfg.data).then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
         .then(data => { prepare(r, data); PriceFilter.addPrices(r.items.flatMap(i => i.deals.map(d => d.sale))); r.state = 'ok'; })
         .catch(err => { r.state = 'error'; r.err = err.message; })
-        .then(() => { note(); summary(); locOpts(); render(true); });
+        .then(refreshSoon);
     });
   }).catch(err => { $('stats').textContent = 'The store list could not load (' + err.message + '). Reload the page to try again.'; });
 })();
