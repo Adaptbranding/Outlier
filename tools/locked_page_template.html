@@ -82,6 +82,10 @@ button.chip.on { border-color: var(--accent); background: var(--tint); color: va
 .price small.off { color: var(--save); font-weight: 700; font-size: .8rem; }
 .flipline { margin: 0; font-size: .88rem; font-variant-numeric: tabular-nums; }
 .flipline .g { color: var(--save); }
+.copyrow { display: flex; gap: 8px; margin-top: 8px; }
+.copyrow .btn { flex: 1; padding: 8px 10px; font-size: .84rem; cursor: pointer; }
+.copyrow .btn.done { background: var(--save-soft); color: var(--save); border-color: transparent; }
+@media (max-width: 640px) { .copyrow { flex-direction: column; } }
 .flip-sec .card h2 { font-size: 1rem; letter-spacing: 0; line-height: 1.3; }
 #llist .price { flex-wrap: wrap; row-gap: 0; }
 .livectl .sel select { min-width: 150px; }
