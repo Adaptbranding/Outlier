@@ -5,6 +5,7 @@
 // site and reading the zone it picks). Pages are about 4 MB each (about 75 pages), so the scan pauses 300 ms between pages.
 // Starts a background job in window.__L and returns at once. Poll with:
 //   JSON.stringify({phase:__L.phase,cur:__L.cur,pages:__L.pages,seen:__L.seen,keep:Object.keys(__L.items).length,errs:__L.errs.length,fin:__L.fin})
+// Clearance items carry tags clearance-store:<store code> naming the stores that hold stock; each item keeps them in cs.
 // Export with:  window.__download(window.__leonsExport(), 'leons-<date>-<time>.json')   (unique file name; paste keepalive.js first)
 (function () {
   const ZONES = ['ZOA', 'ZOB', 'ZOC', 'ZOW', '169', 'FBB', 'FCD', 'FCH', 'FHV', 'FNO', 'FOR', 'FOS', 'FPB', 'FSF', 'FSO', 'FTR', 'FWS']; // price zones used by Ontario stores
@@ -25,7 +26,7 @@
     }
     for (const k in z) { const [a, c] = z[k]; if (c > a) best = Math.max(best, 1 - a / c); }
     if (best < 0.4495) return; // only 45%+ off at some store's price zone
-    L.items[p.id] = { id: p.id, handle: p.handle, title: p.title, vendor: p.vendor || '', type: p.product_type || '', m1: tag(p, 'menu 1'), m2: tag(p, 'menu 2'), img: img(p), z, clear: (p.tags || []).indexOf('clearance') >= 0 };
+    L.items[p.id] = { id: p.id, handle: p.handle, title: p.title, vendor: p.vendor || '', type: p.product_type || '', m1: tag(p, 'menu 1'), m2: tag(p, 'menu 2'), img: img(p), z, clear: (p.tags || []).indexOf('clearance') >= 0, cs: (p.tags || []).filter((x) => x.indexOf('clearance-store:') === 0).map((x) => x.slice(16)) };
   }
 
   async function crawl(handle) {
@@ -52,7 +53,7 @@
     } catch (e) { L.errs.push({ ex: String(e && e.message || e) }); L.phase = 'error'; L.fin = true; }
   })();
 
-  window.__leonsExport = () => JSON.stringify({ generated: new Date().toISOString(), zones: ZONES, seen: L.seen, errs: L.errs.filter((e) => e.stop || e.ex).length, retries: L.errs.length, items: Object.values(L.items) });
+  window.__leonsExport = () => JSON.stringify({ generated: new Date().toISOString(), stocktags: true, zones: ZONES, seen: L.seen, errs: L.errs.filter((e) => e.stop || e.ex).length, retries: L.errs.length, items: Object.values(L.items) });
   window.__download = window.__download || function (text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
   return 'started';
 })();

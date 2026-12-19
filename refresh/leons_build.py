@@ -7,6 +7,8 @@ leons.ca prices by "zone", not by store: every product carries one price per zon
 discount of its own zone. Same row layout as the other multi-store files:
   [code, title, url, brand, sku, [category index], 0, [[store index, sale, None, regular, None], ...], image path, first seen, note]
 A store is listed only when its zone's price is 45% off or more of the compare-at price and the option is available to order.
+Clearance items also name the stores holding stock (tags clearance-store:<code>, kept by the scan in "cs"): only those stores are listed, and an
+item none of the Ontario stores have in stock is dropped. Items with no such tags (regular stock, not per store) follow the rule above.
 Checks are printed; exit status 1 when one fails.
 """
 import datetime
@@ -50,7 +52,10 @@ def category(it):
     return named.get(m1) or named.get(re.sub(r"\s+", " ", m1)) or "Other"
 
 
-rows, cats, bad = [], [], {"handle": 0, "title": 0, "price": 0, "nostore": 0}
+rows, cats, bad = [], [], {"handle": 0, "title": 0, "price": 0, "nostore": 0, "nostock": 0}
+if not raw.get("stocktags"):
+    print("FAIL: raw file has no stock tags (scan with the current refresh/leons_scan.js)")
+    sys.exit(1)
 seen = set()
 for it in raw["items"]:
     handle = it.get("handle") or ""
@@ -64,6 +69,7 @@ for it in raw["items"]:
         bad["title"] += 1
         continue
     deals, sku = [], ""
+    instock = set(it["cs"]) if it.get("cs") else None  # clearance item: the stores that hold it
     for zone, v in it["z"].items():
         price, comp, avail = v[0], v[1], v[2]
         if not (isinstance(price, (int, float)) and isinstance(comp, (int, float)) and 0.05 <= price < comp < 100000):
@@ -72,8 +78,13 @@ for it in raw["items"]:
             continue
         sku = sku or str(v[3] or "")
         for si in zone_stores.get(zone, []):
+            if instock is not None and stores[si]["code"] not in instock:
+                continue
             deals.append([si, round(float(price), 2), None, round(float(comp), 2), None])
     if not deals:
+        if instock is not None and any(True for _ in it["z"]):
+            bad["nostock"] += 1
+            continue
         bad["nostore" if any(True for _ in it["z"]) else "price"] += 1
         continue
     deals.sort(key=lambda d: d[0])
@@ -109,7 +120,7 @@ checks = {
     "with image >= 90%": sum(1 for r in rows if r[8]) >= 0.9 * max(1, len(rows)),
     "every store zone was scanned": not unknown_zone,
     "every store has a map position": all(isinstance(s["lat"], (int, float)) and isinstance(s["lng"], (int, float)) for s in smap),
-    "bad rows < 2%": sum(bad.values()) < 0.02 * max(1, len(raw["items"])),
+    "bad rows < 2%": sum(v for k, v in bad.items() if k != "nostock") < 0.02 * max(1, len(raw["items"])),
     "'Other' category < 15%": sum(1 for r in rows if order[r[5][0]] == "Other") < 0.15 * max(1, len(rows)),
 }
 print(json.dumps({"scanned": raw.get("seen"), "candidates": len(raw["items"]), "kept": len(rows), "stores": len(stores), "cats": {c: sum(1 for r in rows if order[r[5][0]] == c) for c in order},
