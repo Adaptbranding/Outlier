@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Outlier | Deals only some stores have</title>
-<meta name="description" content="Find products at deep discounts in just a few store locations. Pick a retailer to see its outlier deals.">
+<title>Outlier | Find clearance deals at stores near you</title>
+<meta name="description" content="Stores don't cut prices everywhere at once. Outlier checks Canadian Tire, Home Depot, RONA, Best Buy and more store by store every morning and shows the deals at 45% off or more.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=21">
-<script>try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('outlier-lang');if(l==='es'){var h=document.documentElement;h.lang='es';h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},2500);var s=document.createElement('script');s.id='i18n-es';s.src='assets/i18n-es.js?v=1';document.head.appendChild(s)}}catch(e){}</script>
-<script src="assets/i18n.js?v=1" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Archivo:wdth,wght@75,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=22">
+<script>try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('outlier-lang');if(l==='es'){var h=document.documentElement;h.lang='es';h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},2500);var s=document.createElement('script');s.id='i18n-es';s.src='assets/i18n-es.js?v=2';document.head.appendChild(s)}}catch(e){}</script>
+<script src="assets/i18n.js?v=2" defer></script>
 </head>
 <body>
 <header class="site">
@@ -21,42 +21,126 @@
 </header>
 <script src="assets/nav.js?v=8" data-here="home" defer></script>
 
-<main class="wrap">
-  <section class="home-hero">
-    <h1>Deals only some stores have.</h1>
-    <p>Retailers often cut prices deeply at a few locations and not others. Pick a store to see those outlier deals, with prices, stock and photos.</p>
-    <form class="home-search" action="search/" method="get" role="search">
-      <label class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="q" placeholder="Search every store at once" autocomplete="off" aria-label="Search products, brands or SKUs in every store">
-      </label>
-      <button class="btn" type="submit">Search</button>
-    </form>
-    <p class="home-links"><a href="search/?new=1">See what's new in the latest update →</a></p>
+<main>
+  <section class="hx">
+    <div class="wrap hx-grid">
+      <div class="hx-copy">
+        <p class="hx-eyebrow">Free · No sign-up · Checked every morning</p>
+        <h1>Find the store that marked it down.</h1>
+        <p class="hx-lede">Stores don't cut prices everywhere at once. One location clears a product out at half price while the next one still charges full price. Outlier checks every store, every morning, and shows you only the deals at 45% off or more.</p>
+        <form class="hx-search" action="search/" method="get" role="search">
+          <label class="hx-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" placeholder="Search a product or brand" autocomplete="off" aria-label="Search every store for a product or brand">
+          </label>
+          <button class="hx-go" type="submit">Find deals</button>
+        </form>
+        <div class="hx-pop">
+          <span>Popular:</span>
+          <a href="search/?q=drill">Drills</a><a href="search/?q=dewalt">DeWalt</a><a href="search/?q=jacket">Jackets</a><a href="search/?q=boots">Boots</a><a href="search/?q=mattress">Mattresses</a><a href="search/?q=tv">TVs</a><a href="search/?q=vacuum">Vacuums</a><a href="search/?q=air+fryer">Air fryers</a>
+        </div>
+        <p class="hx-new"><a href="search/?new=1">See today's new deals →</a></p>
+      </div>
+
+      <figure class="tagdemo" aria-label="Example of how Outlier compares one product across stores">
+        <div class="td-head">
+          <span class="td-label">Example</span>
+          <b class="td-name">20V cordless drill kit</b>
+          <span class="td-sub">Same product, four stores nearby</span>
+        </div>
+        <ol class="td-rows">
+          <li><span class="td-store">Barrie</span><span class="td-price">$189.99</span></li>
+          <li class="td-hit"><span class="td-store">Orillia <small>2 in stock</small></span><span class="td-sticker">55% off</span><span class="td-price">$84.99</span></li>
+          <li><span class="td-store">Midland</span><span class="td-price">$189.99</span></li>
+          <li><span class="td-store">Collingwood</span><span class="td-price">$189.99</span></li>
+        </ol>
+        <figcaption>Outlier finds the Orillia price for you.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <h2 class="gallery-title">Stores</h2>
-  <ul class="gallery" id="gallery" aria-label="Stores"></ul>
+  <section class="wrap hs" id="stores" aria-labelledby="stores-title">
+    <div class="hs-head">
+      <h2 id="stores-title">Pick a store</h2>
+      <p>Each store page lists the locations that have the deal, the price at each one and how many are in stock.</p>
+    </div>
+    <ul class="hs-grid" id="gallery"></ul>
+  </section>
+
+  <section class="wrap hw" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="hw-steps">
+      <li><h3>Search or pick a store</h3><p>Type what you need, or browse everything one retailer has marked down.</p></li>
+      <li><h3>Check the locations</h3><p>Every deal lists the stores that have it, the price at each one and how many are in stock.</p></li>
+      <li><h3>Buy it from the store</h3><p>Open the deal on the retailer's own site to confirm the price, then order online or head in. Stock moves fast, so call ahead.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap hl" aria-labelledby="list-title">
+    <div class="hl-card">
+      <div>
+        <h2 id="list-title">Keep a list while you shop</h2>
+        <p>Tap the heart on any deal to save it. Your saved list adds up the total with 13% HST and shows you when a price drops. Sign in to see the same list on your phone and computer.</p>
+      </div>
+      <a class="hx-go hl-btn" href="saved/">Open your saved list</a>
+    </div>
+  </section>
+
+  <section class="wrap hq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    <details>
+      <summary>Why is the price different at each store?</summary>
+      <p>Stores clear out stock on their own schedule, so a product can be marked down at one location and still be full price, or sold out, at the next. Outlier lists the deals that some stores have and others don't.</p>
+    </details>
+    <details>
+      <summary>Is Outlier a store?</summary>
+      <p>No. Outlier is a free search tool. You buy from the retailer, on its website or in the store. Outlier isn't affiliated with any of the stores it lists.</p>
+    </details>
+    <details>
+      <summary>How fresh are the prices?</summary>
+      <p>Every store is checked every morning. Prices and stock can still change during the day, so confirm on the retailer's site before you drive over.</p>
+    </details>
+    <details>
+      <summary>Do I need an account?</summary>
+      <p>No. Searching and saving deals work without one. Sign in only if you want your saved list on more than one device.</p>
+    </details>
+  </section>
 </main>
 
 <script>
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // What each store mostly sells, and a small icon for its kind of store.
+  const SELLS = {
+    'canadian-tire': ['Tools, auto, outdoor, home and seasonal', 'tools'], 'home-hardware': ['Tools, hardware, paint and home', 'tools'],
+    'rona': ['Building supplies, tools and renovation', 'tools'], 'marks': ['Workwear, boots and casual clothing', 'shirt'],
+    'home-depot': ['Tools, appliances and home improvement', 'tools'], 'amazon': ['Almost everything, shipped to Ontario', 'box'],
+    'bass-pro': ['Hunting, fishing and camping gear', 'tent'], 'brick': ['Furniture, mattresses and appliances', 'sofa'],
+    'leons': ['Furniture, mattresses and appliances', 'sofa'], 'sport-chek': ['Sports gear, footwear and activewear', 'gym'],
+    'best-buy': ['TVs, computers, phones and appliances', 'tv'], 'princess-auto': ['Tools, shop equipment and farm supplies', 'tools'],
+  };
+  const ICON = {
+    tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    shirt: '<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+    tent: '<path d="M3 20 12 4l9 16z"/><path d="m9 20 3-6 3 6"/>',
+    sofa: '<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 17v2M18 17v2"/>',
+    gym: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+    tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/>',
+    box: '<path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',
+  };
   fetch('retailers.json').then(r => r.json()).then(d => {
-    const live = d.retailers.filter(x => x.live);
-    const tiles = live.map(x => {
-      const logo = x.logo
-        ? `<img src="${esc(x.logo)}" alt="" loading="eager">`
-        : `<span class="wordmark">${esc(x.name)}</span>`;
-      return `<li><a class="tile" href="${esc(x.path)}" aria-label="${esc(x.name)}: ${esc(x.tagline || 'see deals')}">
-        <span class="logo">${logo}</span>
-        <span class="cap"><b>${esc(x.name)}</b><span>${esc(x.tagline || '')}</span></span></a></li>`;
+    const cards = d.retailers.filter(x => x.live).map(x => {
+      const [sells, kind] = SELLS[x.id] || ['', 'box'];
+      const where = String(x.tagline || '').split(' · ')[0];   // just where it covers: Ontario stores, All Canadian stores…
+      return `<li><a class="hs-card" href="${esc(x.path)}">
+        <span class="hs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[kind]}</svg></span>
+        <span class="hs-txt"><b>${esc(x.name)}</b>${sells ? `<span class="hs-sells">${esc(sells)}</span>` : ''}${where ? `<span class="hs-where">${esc(where)}</span>` : ''}</span>
+        <span class="hs-arrow" aria-hidden="true">→</span></a></li>`;
     });
-    tiles.push(`<li><div class="tile soon"><span class="logo"><span class="wordmark">More stores soon</span></span>
-      <span class="cap"><b>&nbsp;</b><span>&nbsp;</span></span></div></li>`);
-    document.getElementById('gallery').innerHTML = tiles.join('');
+    cards.push('<li class="hs-soon">More stores on the way</li>');
+    document.getElementById('gallery').innerHTML = cards.join('');
   }).catch(() => {
-    document.getElementById('gallery').innerHTML = '<li>The store list could not load. Reload the page to try again.</li>';
+    document.getElementById('gallery').innerHTML = '<li class="hs-soon">The store list could not load. Reload the page to try again.</li>';
   });
 })();
 </script>
