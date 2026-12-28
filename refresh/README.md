@@ -368,3 +368,11 @@ Leon's prices online by "zone", like The Brick (the two share a platform), and e
 6. Commit only `data/leons/deals.json` ("Refresh Leon's data YYYY-MM-DD") and push to `main`.
 
 Store list check: the zone map was made on 2026-11-30 by entering each store's postal code in the site header and reading the zone and store the site picked (the site reloads after each change). Kingston's postal code resolves to the Scarborough store and ZOA zone on the site, so Kingston uses ZOA; the Etobicoke and Oakville stores have Mississauga addresses. Re-check the list if Leon's opens or closes stores (the stores page is /pages/store-listings). Prices are online prices; in-store prices may differ, and the page says so.
+
+## Home page: best deals today
+
+The strip on the home page reads `data/featured.json`, which `tools/build_featured.py` builds from every live retailer's `data/<id>/deals.json` (10 deals, one per store first: 55% to 90% off, regular price $40 or more, a photo, and stock at the featured store where the retailer reports it; ranked by dollars saved). Run it as the last step of the daily refresh, after the retailer files are updated:
+
+    python3 -I tools/build_featured.py .
+
+Commit only `data/featured.json` ("Refresh best deals YYYY-MM-DD") and push to `main`. The page shows nothing wrong if the file is a day old; if it cannot load, the strip hides itself.
